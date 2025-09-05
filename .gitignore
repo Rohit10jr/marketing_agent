@@ -157,3 +157,6 @@ dev-debug.log
 # Task files
 
 prod-shell.sh
+
+# extras 
+try1.py
