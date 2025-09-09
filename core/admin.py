@@ -1,3 +1,10 @@
 from django.contrib import admin
 
-# Register your models here.
+from core.models import BlogPost, BlogPostTitleSuggestion, GeneratedBlogPost, Profile, Project
+
+
+admin.site.register(Profile)
+admin.site.register(BlogPost)
+admin.stie.register(Project)
+admin.site.register(BlogPostTitleSuggestion)
+admin.site.register(GeneratedBlogPost)
