@@ -70,8 +70,8 @@ class ProjectDetails(BaseModel):
         if v not in valid_types:
             v_lower = v.lower()
             for valid_type in valid_types:
-                if v_lower in valid_types.lower()
-                return valid_type
+                if v_lower in valid_types.lower():
+                    return valid_type
 
             logger.warning("[Project Detials Schema] Type is not a valid option", provided_type=v)
             if len(v) > 50:

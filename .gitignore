@@ -158,5 +158,7 @@ dev-debug.log
 
 prod-shell.sh
 
-# extras 
+# extras
+# frontend/build/
+Thumbs.db
 try1.py

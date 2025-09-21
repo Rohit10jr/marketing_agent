@@ -5,6 +5,6 @@ from core.models import BlogPost, BlogPostTitleSuggestion, GeneratedBlogPost, Pr
 
 admin.site.register(Profile)
 admin.site.register(BlogPost)
-admin.stie.register(Project)
+admin.site.register(Project)
 admin.site.register(BlogPostTitleSuggestion)
 admin.site.register(GeneratedBlogPost)
