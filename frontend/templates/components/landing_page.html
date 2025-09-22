@@ -1,0 +1,206 @@
+{% load webpack_loader static %}
+
+<!-- Hero Section -->
+<div class="relative bg-white">
+  <div class="px-6 py-16 mx-auto max-w-7xl sm:py-20">
+    <div class="mx-auto max-w-3xl text-center">
+      <h1 class="mb-4 text-4xl font-bold tracking-tight text-gray-900 sm:text-5xl">
+        AI-Powered Blog Content Generation
+      </h1>
+      <p class="mt-4 text-lg leading-8 text-gray-600">
+        Transform your content strategy with intelligent blog post generation. From ideas to publication, create engaging content that drives traffic and grows your audience.
+      </p>
+      <div class="flex gap-x-6 justify-center items-center mt-8">
+        <a href="{% url 'account_signup' %}" class="px-8 py-3 text-base font-medium text-white bg-gray-800 rounded-md shadow-sm hover:bg-gray-700 focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-gray-600">
+          Get Started
+        </a>
+      </div>
+    </div>
+  </div>
+</div>
+
+<!-- Logo Cloud / Social Proof -->
+<div class="py-12 bg-white sm:py-16">
+  <div class="px-6 mx-auto max-w-7xl lg:px-8">
+    <h2 class="text-base font-semibold leading-8 text-center text-gray-600">
+      Powering content creation for top-tier newsletters and indie businesses
+    </h2>
+    <div class="grid grid-cols-2 gap-x-8 gap-y-12 mx-auto mt-10 max-w-lg sm:grid-cols-3 lg:max-w-5xl lg:grid-cols-4">
+        <div class="flex flex-col col-span-1 gap-y-3 items-center text-center">
+          <a class="w-auto h-24" href="https://isitketo.org">
+              <img
+                  class="pt-2"
+                  src="{% static 'vendors/images/isitketo.png' %}"
+                  alt="Is It Keto"
+                >
+            </a>
+            <a href="https://isitketo.org" class="text-sm font-semibold text-gray-900 hover:text-blue-600">Is It Keto</a>
+        </div>
+        <div class="flex flex-col col-span-1 gap-y-3 items-center text-center">
+            <a href="https://builtwithdjango.com">
+                <img class="object-cover w-24 h-24 bg-gray-100 rounded-full" src="{% static 'vendors/images/bwd.png' %}" alt="Built with Django">
+            </a>
+            <a href="https://builtwithdjango.com" class="text-sm font-semibold text-gray-900 hover:text-blue-600">Built with Django</a>
+        </div>
+        <div class="flex flex-col col-span-1 gap-y-3 items-center text-center">
+            <a href="https://gettjalerts.com">
+                <img src="{% static 'vendors/images/gettjalerts.png' %}" alt="Tech Job Alerts">
+            </a>
+            <a href="https://gettjalerts.com" class="text-sm font-semibold text-gray-900 hover:text-blue-600">Tech Job Alerts</a>
+        </div>
+        <div class="flex flex-col col-span-1 gap-y-3 items-center text-center">
+            <a href="https://porkalpine.org/">
+                <div class="flex justify-center items-center w-24 h-24 bg-gray-100 rounded-full">
+                    <img
+                      class="p-1 w-16 h-16"
+                      src="{% static 'vendors/images/porkalpine.png' %}"
+                      alt="PorkAlpine"
+                    />
+                </div>
+            </a>
+            <a href="https://porkalpine.org/" class="text-sm font-semibold text-gray-900 hover:text-blue-600">
+              PorkAlpine
+            </a>
+        </div>
+    </div>
+  </div>
+</div>
+
+<!-- Features Section -->
+<div class="px-6 py-12 mx-auto max-w-7xl sm:py-16">
+    <div class="mx-auto max-w-3xl text-center">
+        <h2 class="text-base font-medium leading-7 text-gray-600">Complete Content Solution</h2>
+        <p class="mt-2 text-3xl font-bold tracking-tight text-gray-900 sm:text-4xl">Blog Content That Converts</p>
+        <p class="mt-4 text-lg leading-8 text-gray-600">
+            Streamline your content creation process with AI-powered blog generation that drives engagement and grows your audience.
+        </p>
+    </div>
+
+    <div class="grid gap-8 mt-12 text-left md:grid-cols-2">
+        <!-- Feature 1: AI Blog Generation -->
+        <div class="p-6 bg-white rounded-lg border border-gray-200 shadow-sm">
+            <h3 class="text-xl font-bold tracking-tight text-gray-900">Intelligent Content Creation</h3>
+            <ul class="mt-4 space-y-3 text-base text-gray-600">
+                <li class="flex gap-x-3">
+                    <svg class="flex-none mt-1 w-5 h-5 text-gray-700" xmlns="http://www.w3.org/2000/svg" fill="none" viewBox="0 0 24 24" stroke-width="1.5" stroke="currentColor"><path stroke-linecap="round" stroke-linejoin="round" d="M4.5 12.75l6 6 9-13.5" /></svg>
+                    <span>AI-powered blog post titles and outlines.</span>
+                </li>
+                <li class="flex gap-x-3">
+                    <svg class="flex-none mt-1 w-5 h-5 text-gray-700" xmlns="http://www.w3.org/2000/svg" fill="none" viewBox="0 0 24 24" stroke-width="1.5" stroke="currentColor"><path stroke-linecap="round" stroke-linejoin="round" d="M4.5 12.75l6 6 9-13.5" /></svg>
+                    <span>Complete blog post generation with SEO optimization.</span>
+                </li>
+                 <li class="flex gap-x-3">
+                    <svg class="flex-none mt-1 w-5 h-5 text-gray-700" xmlns="http://www.w3.org/2000/svg" fill="none" viewBox="0 0 24 24" stroke-width="1.5" stroke="currentColor"><path stroke-linecap="round" stroke-linejoin="round" d="M4.5 12.75l6 6 9-13.5" /></svg>
+                    <span>Content tailored to your brand voice and audience.</span>
+                </li>
+            </ul>
+        </div>
+
+        <!-- Feature 2: Content Strategy -->
+        <div class="p-6 bg-white rounded-lg border border-gray-200 shadow-sm">
+            <h3 class="text-xl font-bold tracking-tight text-gray-900">Smart Content Strategy</h3>
+            <ul class="mt-4 space-y-3 text-base text-gray-600">
+                <li class="flex gap-x-3">
+                    <svg class="flex-none mt-1 w-5 h-5 text-gray-700" xmlns="http://www.w3.org/2000/svg" fill="none" viewBox="0 0 24 24" stroke-width="1.5" stroke="currentColor"><path stroke-linecap="round" stroke-linejoin="round" d="M4.5 12.75l6 6 9-13.5" /></svg>
+                    <span>Analyze your website to generate relevant topics.</span>
+                </li>
+                <li class="flex gap-x-3">
+                    <svg class="flex-none mt-1 w-5 h-5 text-gray-700" xmlns="http://www.w3.org/2000/svg" fill="none" viewBox="0 0 24 24" stroke-width="1.5" stroke="currentColor"><path stroke-linecap="round" stroke-linejoin="round" d="M4.5 12.75l6 6 9-13.5" /></svg>
+                    <span>Keyword research and content gap analysis.</span>
+                </li>
+                 <li class="flex gap-x-3">
+                    <svg class="flex-none mt-1 w-5 h-5 text-gray-700" xmlns="http://www.w3.org/2000/svg" fill="none" viewBox="0 0 24 24" stroke-width="1.5" stroke="currentColor"><path stroke-linecap="round" stroke-linejoin="round" d="M4.5 12.75l6 6 9-13.5" /></svg>
+                    <span>Content calendar and publication scheduling.</span>
+                </li>
+            </ul>
+        </div>
+
+        <!-- Feature 3: SEO Optimization -->
+        <div class="p-6 bg-white rounded-lg border border-gray-200 shadow-sm">
+            <h3 class="text-xl font-bold tracking-tight text-gray-900">SEO-Optimized Content</h3>
+            <ul class="mt-4 space-y-3 text-base text-gray-600">
+                <li class="flex gap-x-3">
+                    <svg class="flex-none mt-1 w-5 h-5 text-gray-700" xmlns="http://www.w3.org/2000/svg" fill="none" viewBox="0 0 24 24" stroke-width="1.5" stroke="currentColor"><path stroke-linecap="round" stroke-linejoin="round" d="M4.5 12.75l6 6 9-13.5" /></svg>
+                    <span>Automatic keyword integration and density optimization.</span>
+                </li>
+                <li class="flex gap-x-3">
+                    <svg class="flex-none mt-1 w-5 h-5 text-gray-700" xmlns="http://www.w3.org/2000/svg" fill="none" viewBox="0 0 24 24" stroke-width="1.5" stroke="currentColor"><path stroke-linecap="round" stroke-linejoin="round" d="M4.5 12.75l6 6 9-13.5" /></svg>
+                    <span>Meta descriptions and title tag generation.</span>
+                </li>
+                 <li class="flex gap-x-3">
+                    <svg class="flex-none mt-1 w-5 h-5 text-gray-700" xmlns="http://www.w3.org/2000/svg" fill="none" viewBox="0 0 24 24" stroke-width="1.5" stroke="currentColor"><path stroke-linecap="round" stroke-linejoin="round" d="M4.5 12.75l6 6 9-13.5" /></svg>
+                    <span>Search engine friendly formatting and structure.</span>
+                </li>
+            </ul>
+        </div>
+
+        <!-- Feature 4: Efficiency & Scale -->
+        <div class="p-6 bg-white rounded-lg border border-gray-200 shadow-sm">
+            <h3 class="text-xl font-bold tracking-tight text-gray-900">Scale Your Content Effortlessly</h3>
+            <ul class="mt-4 space-y-3 text-base text-gray-600">
+                <li class="flex gap-x-3">
+                    <svg class="flex-none mt-1 w-5 h-5 text-gray-700" xmlns="http://www.w3.org/2000/svg" fill="none" viewBox="0 0 24 24" stroke-width="1.5" stroke="currentColor"><path stroke-linecap="round" stroke-linejoin="round" d="M4.5 12.75l6 6 9-13.5" /></svg>
+                    <span>Generate multiple posts in minutes, not hours.</span>
+                </li>
+                <li class="flex gap-x-3">
+                    <svg class="flex-none mt-1 w-5 h-5 text-gray-700" xmlns="http://www.w3.org/2000/svg" fill="none" viewBox="0 0 24 24" stroke-width="1.5" stroke="currentColor"><path stroke-linecap="round" stroke-linejoin="round" d="M4.5 12.75l6 6 9-13.5" /></svg>
+                    <span>Reduce content creation costs by 80%.</span>
+                </li>
+                 <li class="flex gap-x-3">
+                    <svg class="flex-none mt-1 w-5 h-5 text-gray-700" xmlns="http://www.w3.org/2000/svg" fill="none" viewBox="0 0 24 24" stroke-width="1.5" stroke="currentColor"><path stroke-linecap="round" stroke-linejoin="round" d="M4.5 12.75l6 6 9-13.5" /></svg>
+                    <span>Consistent quality and brand voice across all content.</span>
+                </li>
+            </ul>
+        </div>
+    </div>
+</div>
+
+<!-- How It Works Section -->
+<div class="px-6 py-12 bg-gray-50 sm:py-16">
+    <div class="mx-auto max-w-5xl">
+        <div class="text-center">
+            <h2 class="text-base font-medium leading-7 text-gray-600">Simple Process</h2>
+            <p class="mt-2 text-3xl font-bold tracking-tight text-gray-900 sm:text-4xl">How It Works</p>
+            <p class="mt-4 text-lg leading-8 text-gray-600">
+                From project analysis to published content in just a few clicks.
+            </p>
+        </div>
+        <div class="grid grid-cols-1 gap-6 mt-12 text-left sm:grid-cols-3">
+            <div class="p-6 rounded-lg border border-gray-200 bg-white shadow-sm">
+                <div class="flex justify-center items-center w-10 h-10 mb-4 text-sm font-semibold text-white bg-gray-700 rounded-full">1</div>
+                <h4 class="font-bold text-gray-900">Analyze Your Project</h4>
+                <p class="mt-2 text-gray-600">Enter your website URL and let our AI analyze your project to understand your niche, audience, and content opportunities.</p>
+            </div>
+            <div class="p-6 rounded-lg border border-gray-200 bg-white shadow-sm">
+                <div class="flex justify-center items-center w-10 h-10 mb-4 text-sm font-semibold text-white bg-gray-700 rounded-full">2</div>
+                <h4 class="font-bold text-gray-900">Generate Content Ideas</h4>
+                <p class="mt-2 text-gray-600">Get AI-generated blog post suggestions tailored to your project, complete with SEO-optimized titles and outlines.</p>
+            </div>
+            <div class="p-6 rounded-lg border border-gray-200 bg-white shadow-sm">
+                <div class="flex justify-center items-center w-10 h-10 mb-4 text-sm font-semibold text-white bg-gray-700 rounded-full">3</div>
+                <h4 class="font-bold text-gray-900">Publish & Grow</h4>
+                <p class="mt-2 text-gray-600">Review and publish your AI-generated blog posts to start driving traffic and growing your audience immediately.</p>
+            </div>
+        </div>
+    </div>
+</div>
+
+<!-- CTA Section -->
+<div class="bg-white" id="contact-sales">
+  <div class="px-6 py-16 mx-auto max-w-7xl sm:py-20 lg:px-8">
+    <div class="isolate overflow-hidden relative px-6 pt-16 bg-gray-800 shadow-xl sm:rounded-lg sm:px-16 md:pt-24 lg:flex lg:gap-x-20 lg:px-24 lg:pt-0">
+      <div class="mx-auto max-w-md text-center lg:mx-0 lg:flex-auto lg:py-24 lg:text-left">
+        <h2 class="text-3xl font-bold tracking-tight text-white sm:text-4xl">Ready to Transform Your Content Strategy?</h2>
+        <p class="mt-6 text-lg leading-8 text-gray-300">
+          Stop struggling with content creation and let our AI generate engaging blog posts that drive results. Get started today.
+        </p>
+        <div class="flex gap-x-6 justify-center items-center mt-10 lg:justify-start">
+          <a href="{% url 'account_signup' %}" class="px-6 py-3 text-lg font-medium text-white bg-gray-900 rounded-md shadow-sm hover:bg-black">
+            Get Started
+          </a>
+          <a href="{% url 'pricing' %}" class="text-lg font-medium leading-6 text-white">View Pricing <span aria-hidden="true">→</span></a>
+        </div>
+      </div>
+    </div>
+  </div>
+</div>

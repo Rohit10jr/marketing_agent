@@ -46,7 +46,9 @@ INSTALLED_APPS = [
     'django.contrib.sessions',
     'django.contrib.messages',
     'django.contrib.staticfiles',
-    'core'
+    'webpack_boilerplate',  
+    'core',
+    'djstripe',
 ]
 
 MIDDLEWARE = [
@@ -156,3 +158,28 @@ sentry_sdk.init(
     # run the profiler on when there is an active transaction
     profile_lifecycle="trace",
 )
+
+Q_CLUSTER = {
+    "name": "DjangoQ",
+    "workers": 4,
+    "recycle": 500,
+    "timeout": 60,   # time before a task is considered failed
+    "retry": 90,     # must be larger than timeout
+    "queue_limit": 50,
+    "bulk": 10,
+    "orm": "default",
+}
+
+DJSTRIPE_WEBHOOK_SECRET = env("DJSTRIPE_WEBHOOK_SECRET", default="")
+DJSTRIPE_FOREIGN_KEY_TO_FIELD = "id"
+
+# webpack stimulus config
+# STATICFILES_DIRS = [
+#     BASE_DIR.joinpath("frontend/build"),
+# ]
+
+# STATIC_ROOT = BASE_DIR.joinpath("static")
+
+# WEBPACK_LOADER = {
+#     "MANIFEST_FILE": BASE_DIR.joinpath("frontend/build/manifest.json"),
+# }
