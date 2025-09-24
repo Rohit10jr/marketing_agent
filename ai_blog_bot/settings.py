@@ -10,11 +10,16 @@ For the full list of settings and their values, see
 https://docs.djangoproject.com/en/5.2/ref/settings/
 """
 
+import os 
+import logging 
 from pathlib import Path
 
 import environ 
+import logfire
+import structlog
 import sentry_sdk
 from structlog_sentry import SentryProcessor
+
 # Build paths inside the project like this: BASE_DIR / 'subdir'.
 BASE_DIR = Path(__file__).resolve().parent.parent
 environ.Env.read_env(BASE_DIR / ".env")
@@ -24,6 +29,14 @@ env = environ.Env(
     DEBUG=(bool, False)
 )
 
+ENVIRONMENT = env("ENVIRONMENT")
+
+SENTRY_DSN = env("SENTRY_DSN", default="")
+
+LOGFIRE_TOKEN = env("LOGFIRE_TOKEN", default="")
+
+if LOGFIRE_TOKEN != "":
+    logfire.configure(environment=ENVIRONMENT)
 
 # Quick-start development settings - unsuitable for production
 # See https://docs.djangoproject.com/en/5.2/howto/deployment/checklist/
@@ -40,25 +53,40 @@ CSRF_TRUSTED_ORIGINS = env.list("CSRF_TRUSTED_ORIGINS")
 # Application definition
 
 INSTALLED_APPS = [
-    'django.contrib.admin',
-    'django.contrib.auth',
-    'django.contrib.contenttypes',
-    'django.contrib.sessions',
-    'django.contrib.messages',
-    'django.contrib.staticfiles',
-    'webpack_boilerplate',  
-    'core',
-    'djstripe',
+    "django.contrib.admin",
+    "django.contrib.auth",
+    "django.contrib.contenttypes",
+    "django.contrib.sessions",
+    "django.contrib.messages",
+    "django.contrib.staticfiles",
+    "django.contrib.sites",
+    "django.contrib.sitemaps",
+    "django.contrib.humanize",
+    "webpack_boilerplate",
+    "widget_tweaks",
+    "anymail",
+    "djstripe",
+    "allauth",
+    "allauth.account",
+    "allauth.socialaccount",
+    "allauth.socialaccount.providers.github",
+    "django_q",
+    "django_extensions",
+    "django_structlog",
+    "core.apps.CoreConfig",
 ]
 
 MIDDLEWARE = [
     'django.middleware.security.SecurityMiddleware',
+    "whitenoise.middleware.WhiteNoiseMiddleware",
     'django.contrib.sessions.middleware.SessionMiddleware',
     'django.middleware.common.CommonMiddleware',
     'django.middleware.csrf.CsrfViewMiddleware',
     'django.contrib.auth.middleware.AuthenticationMiddleware',
     'django.contrib.messages.middleware.MessageMiddleware',
+    "allauth.account.middleware.AccountMiddleware",
     'django.middleware.clickjacking.XFrameOptionsMiddleware',
+    "django_structlog.middlewares.RequestMiddleware",  # adds log for each request
 ]
 
 ROOT_URLCONF = 'ai_blog_bot.urls'
@@ -66,13 +94,19 @@ ROOT_URLCONF = 'ai_blog_bot.urls'
 TEMPLATES = [
     {
         'BACKEND': 'django.template.backends.django.DjangoTemplates',
-        'DIRS': [],
+        "DIRS": [
+            str(BASE_DIR.joinpath("frontend", "templates")),
+        ],
         'APP_DIRS': True,
         'OPTIONS': {
             'context_processors': [
-                'django.template.context_processors.request',
-                'django.contrib.auth.context_processors.auth',
-                'django.contrib.messages.context_processors.messages',
+                "django.template.context_processors.debug",
+                "django.template.context_processors.request",
+                "django.contrib.auth.context_processors.auth",
+                "django.contrib.messages.context_processors.messages",
+                "core.context_processors.pro_subscription_status",
+                "core.context_processors.posthog_api_key",
+                "core.context_processors.available_social_providers",
             ],
         },
     },
@@ -141,34 +175,241 @@ DEFAULT_AUTO_FIELD = 'django.db.models.BigAutoField'
 # --- Custom ---
 # --------------
 
-import sentry_sdk
+# media
+import os
 
-sentry_sdk.init(
-    dsn="",
-    # Add data like request headers and IP for users,
-    # see https://docs.sentry.io/platforms/python/data-management/data-collected/ for more info
-    send_default_pii=True,
-    # Set traces_sample_rate to 1.0 to capture 100%
-    # of transactions for tracing.
-    traces_sample_rate=1.0,
-    # Set profile_session_sample_rate to 1.0 to profile 100%
-    # of profile sessions.
-    profile_session_sample_rate=1.0,
-    # Set profile_lifecycle to "trace" to automatically
-    # run the profiler on when there is an active transaction
-    profile_lifecycle="trace",
+MEDIA_URL = "/media/"
+MEDIA_ROOT = os.path.join(BASE_DIR, "media/")
+
+STORAGES = {
+    "default": {
+        "BACKEND": "django.core.files.storage.FileSystemStorage",
+        "OPTIONS": {
+            "location": MEDIA_ROOT,
+        },
+    },
+    "staticfiles": {
+        "BACKEND": "whitenoise.storage.CompressedManifestStaticFilesStorage",
+    },
+}
+
+# webpack stimulus config
+STATICFILES_DIRS = [
+    BASE_DIR.joinpath("frontend/build"),
+]
+
+STATIC_ROOT = BASE_DIR.joinpath("static")
+
+WEBPACK_LOADER = {
+    "MANIFEST_FILE": BASE_DIR.joinpath("frontend/build/manifest.json"),
+}
+
+# Authentication 
+LOGIN_REDIRECT_URL = "home"
+ACCOUNT_LOGOUT_REDIRECT_URL = "home"
+
+ACCOUNT_USER_MODEL_USERNAME_FIELD = "username"
+ACCOUNT_AUTHENTICATION_METHOD = "username"
+ACCOUNT_USERNAME_REQUIRED = True
+ACCOUNT_EMAIL_REQUIRED = True
+ACCOUNT_UNIQUE_EMAIL = True
+ACCOUNT_SESSION_REMEMBER = True
+ACCOUNT_FORMS = {
+    "signup": "core.forms.CustomSignUpForm",
+    "login": "core.forms.CustomLoginForm",
+}
+
+# Django-allauth configuration
+AUTHENTICATION_BACKENDS = [
+    "django.contrib.auth.backends.ModelBackend",
+    "allauth.account.auth_backends.AuthenticationBackend",
+]
+SITE_ID = 1
+
+EMAIL_BACKEND = "django.core.mail.backends.console.EmailBackend"
+
+if ENVIRONMENT != "dev":
+    ACCOUNT_DEFAULT_HTTP_PROTOCOL = "https"
+
+SOCIALACCOUNT_PROVIDERS = {}
+
+GITHUB_CLIENT_ID = env("GITHUB_CLIENT_ID", default="")
+if GITHUB_CLIENT_ID != "":
+    SOCIALACCOUNT_PROVIDERS["github"] = {
+        "VERIFIED_EMAIL": True,
+        "EMAIL_AUTHENTICATION": True,
+        "AUTO_SIGNUP": True,
+        "APP": {
+            "client_id": env("GITHUB_CLIENT_ID"),
+            "secret": env("GITHUB_CLIENT_SECRET"),
+        },
+    }
+
+
+# Email configuration (Mailgun + MailHog + Console fallback)
+MAILGUN_API_KEY = env("MAILGUN_API_KEY", default="")
+ANYMAIL = {
+    "MAILGUN_API_KEY": MAILGUN_API_KEY,
+    "MAILGUN_SENDER_DOMAIN": "marketingagents.in",
+}
+
+DEFAULT_FROM_EMAIL = "Rasul from Marketing Agents <rohit.devmind@gmail.com>"
+SERVER_EMAIL = "Marketing Agents Errors <rohit.devmind@gmail.com>"
+
+if DEBUG:
+    EMAIL_BACKEND = "django.core.mail.backends.smtp.EmailBackend"
+    EMAIL_HOST = "mailhog"  # Use the service name from docker-compose
+    EMAIL_PORT = 1025
+    EMAIL_USE_TLS = False
+    EMAIL_HOST_USER = ""
+    EMAIL_HOST_PASSWORD = ""
+else:
+    if MAILGUN_API_KEY == "":
+        EMAIL_BACKEND = "django.core.mail.backends.console.EmailBackend"
+    else:
+        EMAIL_BACKEND = "anymail.backends.mailgun.EmailBackend"
+
+# Django-Q config for async background tasks outside the request/response cycle.
+if DEBUG:
+    # Development: use Django ORM for simplicity
+    Q_CLUSTER = {
+        "name": "DjangoQ",
+        "workers": 4,
+        "recycle": 500,
+        "timeout": 60,
+        "retry": 90,
+        "queue_limit": 50,
+        "bulk": 10,
+        "orm": "default",
+    }
+else:
+    # Production: use Redis for better performance
+    Q_CLUSTER = {
+        "name": "seo_blog_bot-q",
+        "timeout": 90,
+        "retry": 120,
+        "workers": 4,
+        "max_attempts": 2,
+        "redis": env("REDIS_URL"),
+        "error_reporter": {
+            "sentry": {
+                "dsn": SENTRY_DSN,
+            },
+        },
+    }
+
+LOGGING = {
+    "version": 1,
+    "disable_existing_loggers": False,
+    "formatters": {
+        "json_formatter": {
+            "()": structlog.stdlib.ProcessorFormatter,
+            "processor": structlog.processors.JSONRenderer(),
+        },
+        "plain_console": {
+            "()": structlog.stdlib.ProcessorFormatter,
+            "processor": structlog.dev.ConsoleRenderer(),
+        },
+        "key_value": {
+            "()": structlog.stdlib.ProcessorFormatter,
+            "processor": structlog.processors.KeyValueRenderer(
+                key_order=["timestamp", "level", "event", "logger"]
+            ),
+        },
+    },
+    "handlers": {
+        "console": {
+            "class": "logging.StreamHandler",
+            "formatter": "plain_console",
+            "level": "DEBUG",
+        },
+        "json_console": {
+            "class": "logging.StreamHandler",
+            "formatter": "json_formatter",
+            "level": "DEBUG",
+        },
+    },
+    "loggers": {
+        "django_structlog": {
+            "handlers": ["console"],
+            "level": "INFO",
+            "propagate": False,
+        },
+        "ai_blog_bot": {
+            "level": "DEBUG",
+            "handlers": ["console"],
+            "propagate": False,
+        },
+    },
+}
+
+structlog_processors = [
+    structlog.contextvars.merge_contextvars,
+    structlog.stdlib.filter_by_level,
+    structlog.processors.TimeStamper(fmt="iso"),
+    structlog.stdlib.add_logger_name,
+    structlog.stdlib.add_log_level,
+]
+
+if SENTRY_DSN:
+    structlog_processors.append(SentryProcessor(event_level=logging.ERROR))
+
+structlog_processors.append(structlog.stdlib.PositionalArgumentsFormatter())
+
+if LOGFIRE_TOKEN:
+    structlog_processors.append(logfire.StructlogProcessor())
+
+structlog_processors.extend(
+    [
+        structlog.processors.StackInfoRenderer(),
+        structlog.processors.format_exc_info,
+        structlog.processors.UnicodeDecoder(),
+        structlog.stdlib.ProcessorFormatter.wrap_for_formatter,
+    ]
 )
 
-Q_CLUSTER = {
-    "name": "DjangoQ",
-    "workers": 4,
-    "recycle": 500,
-    "timeout": 60,   # time before a task is considered failed
-    "retry": 90,     # must be larger than timeout
-    "queue_limit": 50,
-    "bulk": 10,
-    "orm": "default",
-}
+structlog.configure(
+    processors=structlog_processors,
+    logger_factory=structlog.stdlib.LoggerFactory(),
+    cache_logger_on_first_use=True,
+)
+
+log_level = env("DJANGO_LOG_LEVEL", default="INFO")
+if ENVIRONMENT == "prod":
+    LOGGING["loggers"]["django_structlog"]["handlers"] = ["json_console"]
+    LOGGING["loggers"]["ai_blog_bot"]["level"] = log_level
+    LOGGING["loggers"]["ai_blog_bot"]["handlers"] = ["json_console"]
+
+if ENVIRONMENT == "prod" and SENTRY_DSN:
+    # sentry_sdk.init(dsn=SENTRY_DSN)
+    sentry_sdk.init(
+        dsn=SENTRY_DSN,
+        send_default_pii=True,
+        traces_sample_rate=0.5,  # Adjust to limit data sent
+        profile_session_sample_rate=0.1,  # Adjust for performance
+        profile_lifecycle="trace",
+    )
+
+    Q_CLUSTER["error_reporter"]["sentry"] = {"dsn": SENTRY_DSN}
+
+POSTHOG_API_KEY = env("POSTHOG_API_KEY", default="")
+BUTTONDOWN_API_KEY = env("BUTTONDOWN_API_KEY", default="")
+
+STRIPE_LIVE_SECRET_KEY = env("STRIPE_LIVE_SECRET_KEY", default="")
+STRIPE_TEST_SECRET_KEY = env("STRIPE_TEST_SECRET_KEY", default="")
+
+STRIPE_LIVE_MODE = False
+STRIPE_SECRET_KEY = STRIPE_TEST_SECRET_KEY
+if ENVIRONMENT == "prod":
+    STRIPE_LIVE_MODE = True
+    STRIPE_SECRET_KEY = STRIPE_LIVE_SECRET_KEY
 
 DJSTRIPE_WEBHOOK_SECRET = env("DJSTRIPE_WEBHOOK_SECRET", default="")
 DJSTRIPE_FOREIGN_KEY_TO_FIELD = "id"
+
+JINA_READER_API_KEY = env("JINA_READER_API_KEY")
+
+GEMINI_API_KEY = env("GEMINI_API_KEY")
+PERPLEXITY_API_KEY = env("PERPLEXITY_API_KEY")
+
+KEYWORDS_EVERYWHERE_API_KEY = env("KEYWORDS_EVERYWHERE_API_KEY")
