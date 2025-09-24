@@ -93,13 +93,13 @@ ROOT_URLCONF = 'ai_blog_bot.urls'
 
 TEMPLATES = [
     {
-        'BACKEND': 'django.template.backends.django.DjangoTemplates',
+        "BACKEND": "django.template.backends.django.DjangoTemplates",
         "DIRS": [
             str(BASE_DIR.joinpath("frontend", "templates")),
         ],
-        'APP_DIRS': True,
-        'OPTIONS': {
-            'context_processors': [
+        "APP_DIRS": True,
+        "OPTIONS": {
+            "context_processors": [
                 "django.template.context_processors.debug",
                 "django.template.context_processors.request",
                 "django.contrib.auth.context_processors.auth",
@@ -194,11 +194,11 @@ STORAGES = {
 }
 
 # webpack stimulus config
+STATIC_ROOT = BASE_DIR.joinpath("static/")
+
 STATICFILES_DIRS = [
     BASE_DIR.joinpath("frontend/build"),
 ]
-
-STATIC_ROOT = BASE_DIR.joinpath("static")
 
 WEBPACK_LOADER = {
     "MANIFEST_FILE": BASE_DIR.joinpath("frontend/build/manifest.json"),
