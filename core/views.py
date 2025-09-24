@@ -2,7 +2,8 @@ from urllib.parse import urlencode
 
 import stripe
 from allauth.account.models import EmailAddress
-from allauth.account.utils import send_email_confirmation
+# from allauth.account.utils import send_email_confirmation
+# from allauth.account.forms import _send_email_confirmation as send_email_confirmation
 from allauth.account.views import SignupView
 from django.conf import settings
 from django.contrib import messages
@@ -212,7 +213,7 @@ def create_checkout_session(request, pk, plan):
 
 
 @login_required
-def create_cusomter_portal_session(request):
+def create_customer_portal_session(request):
     user = request.user
     customer = djstripe_models.Customer.objects.get(subscriber=user)
 

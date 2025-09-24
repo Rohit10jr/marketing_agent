@@ -1,4 +1,4 @@
-from ninja import Scehma 
+from ninja import Schema 
 
 from core.models import BlogPostStatus, ContentType
 
@@ -15,7 +15,7 @@ class ProjectSettingsOut(Schema):
     has_auto_submission_setting: bool
 
 
-class UserSettingsOut(Scehma):
+class UserSettingsOut(Schema):
     profile: ProfileSettingsOut
     project: ProjectSettingsOut
 
