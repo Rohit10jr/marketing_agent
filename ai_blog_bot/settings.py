@@ -172,14 +172,3 @@ Q_CLUSTER = {
 
 DJSTRIPE_WEBHOOK_SECRET = env("DJSTRIPE_WEBHOOK_SECRET", default="")
 DJSTRIPE_FOREIGN_KEY_TO_FIELD = "id"
-
-# webpack stimulus config
-# STATICFILES_DIRS = [
-#     BASE_DIR.joinpath("frontend/build"),
-# ]
-
-# STATIC_ROOT = BASE_DIR.joinpath("static")
-
-# WEBPACK_LOADER = {
-#     "MANIFEST_FILE": BASE_DIR.joinpath("frontend/build/manifest.json"),
-# }

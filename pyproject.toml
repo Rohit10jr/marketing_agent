@@ -24,6 +24,10 @@ setuptools = "^80.9.0"
 django-q2 = "^1.8.0"
 pillow = "^11.3.0"
 django-ninja = "^1.4.3"
+django-anymail = "^13.1"
+django-extensions = "^4.1"
+django-structlog = "^9.1.1"
+whitenoise = "^6.11.0"
 
 [build-system]
 requires = ["poetry-core>=2.0.0,<3.0.0"]
