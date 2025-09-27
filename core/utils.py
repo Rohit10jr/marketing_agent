@@ -4,9 +4,9 @@ from django.forms.utils import ErrorList
 
 from core.choices import KeywordDataSource
 from core.models import Keyword, Profile, Project, ProjectKeyword
-from ai_blog_bot.utils import get_seo_blog_bot_logger
+from ai_blog_bot.utils import get_ai_blog_bot_logger
 
-logger = get_seo_blog_bot_logger(__name__)
+logger = get_ai_blog_bot_logger(__name__)
 
 
 class DivErrorList(ErrorList):

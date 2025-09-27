@@ -559,6 +559,21 @@ requests = ">=2.23.0"
 rich = "*"
 
 [[package]]
+name = "crispy-tailwind"
+version = "0.5.0"
+description = "A tailwind package for Django Crispy Forms"
+optional = false
+python-versions = ">=3.5"
+groups = ["main"]
+files = [
+    {file = "crispy-tailwind-0.5.0.tar.gz", hash = "sha256:0041c85b73b0a197e312ab969bd505aa1f96752a6a50324377287c2b6be3c0cb"},
+    {file = "crispy_tailwind-0.5.0-py3-none-any.whl", hash = "sha256:65cfcdf8dce96be37c99578e2688ed2d0067e6ff633baaf657358b3b3be052c7"},
+]
+
+[package.dependencies]
+django-crispy-forms = ">=1.11.2"
+
+[[package]]
 name = "distro"
 version = "1.9.0"
 description = "Distro - an OS platform information API"
@@ -654,6 +669,21 @@ amazon-ses = ["boto3 (>=1.24.6)"]
 postal = ["cryptography ; python_version >= \"3.9\""]
 resend = ["svix"]
 sendgrid = ["cryptography ; python_version >= \"3.9\""]
+
+[[package]]
+name = "django-crispy-forms"
+version = "2.0"
+description = "Best way to have Django DRY forms"
+optional = false
+python-versions = ">=3.7"
+groups = ["main"]
+files = [
+    {file = "django-crispy-forms-2.0.tar.gz", hash = "sha256:90193b068bf948d9c68449bc8260afed1a8e2afe11ee0bac8c4ebfaeb175b322"},
+    {file = "django_crispy_forms-2.0-py3-none-any.whl", hash = "sha256:d1d4e585929058a9ab3b797666ea5b69320b9ba7937f9d146d32173246a6fd13"},
+]
+
+[package.dependencies]
+django = ">=3.2"
 
 [[package]]
 name = "django-environ"
@@ -798,6 +828,21 @@ structlog = ">=21.4.0"
 [package.extras]
 celery = ["celery (>=5.1)"]
 commands = ["django-extensions (>=1.4.9)"]
+
+[[package]]
+name = "django-viewcomponent"
+version = "1.0.11"
+description = "Build reusable components in Django, inspired by Rails ViewComponent"
+optional = false
+python-versions = ">=3.8"
+groups = ["main"]
+files = [
+    {file = "django_viewcomponent-1.0.11-py3-none-any.whl", hash = "sha256:aa4f1bf93ab2fc153a73ae9ad73ce85fd22fd3d225bd89f9274d10e1a03934d0"},
+    {file = "django_viewcomponent-1.0.11.tar.gz", hash = "sha256:21c535af2fadde494f830e38fd4807ce6ccf12f2501f83c3f62a4b43288909f2"},
+]
+
+[package.dependencies]
+django = ">=3.0"
 
 [[package]]
 name = "django-widget-tweaks"
@@ -4001,4 +4046,4 @@ type = ["pytest-mypy"]
 [metadata]
 lock-version = "2.1"
 python-versions = ">=3.13,<4.0"
-content-hash = "ad3ad023d4a40924a85ab9b4b0eec02176c0c5b1c87273c019bfe65c43744941"
+content-hash = "57ab49ba5f544516eccc5e6dd2e9225818485346eeec3b452d2d1267285f46df"

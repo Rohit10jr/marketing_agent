@@ -253,7 +253,7 @@ ANYMAIL = {
     "MAILGUN_SENDER_DOMAIN": "marketingagents.in",
 }
 
-DEFAULT_FROM_EMAIL = "Rasul from Marketing Agents <rohit.devmind@gmail.com>"
+DEFAULT_FROM_EMAIL = "Rohit from Marketing Agents <rohit.devmind@gmail.com>"
 SERVER_EMAIL = "Marketing Agents Errors <rohit.devmind@gmail.com>"
 
 if DEBUG:
@@ -285,7 +285,7 @@ if DEBUG:
 else:
     # Production: use Redis for better performance
     Q_CLUSTER = {
-        "name": "seo_blog_bot-q",
+        "name": "ai_blog_bot-q",
         "timeout": 90,
         "retry": 120,
         "workers": 4,

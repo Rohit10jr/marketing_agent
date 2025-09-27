@@ -2,9 +2,9 @@ from djstripe.event_handlers import djstripe_receiver
 from djstripe.models import Customer, Event, Price,Product, Subscription
 
 from core.models import Profile, ProfileStates
-from ai_blog_bot.utils import get_seo_blog_bot_logger
+from ai_blog_bot.utils import get_ai_blog_bot_logger
 
-logger = get_seo_blog_bot_logger(__name__)
+logger = get_ai_blog_bot_logger(__name__)
 
 
 @djstripe_receiver("customer.subscription.created")
