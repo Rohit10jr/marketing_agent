@@ -4,7 +4,7 @@ from django import forms
 from core.models import AutoSubmissionSetting,Profile, Project
 # from core.utils import DivErrorList
 
-class CustomSignupForm(SignupForm):
+class CustomSignUpForm(SignupForm):
     def __init__(self, *args, **kwargs):
         super().__init__(*args, **kwargs)
         # self.error_class = DivErrorList

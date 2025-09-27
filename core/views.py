@@ -2,7 +2,8 @@ from urllib.parse import urlencode
 
 import stripe
 from allauth.account.models import EmailAddress
-from allauth.account.utils import send_email_confirmation
+# from allauth.account.utils import send_email_confirmation
+# from allauth.account.forms import _send_email_confirmation as send_email_confirmation
 from allauth.account.views import SignupView
 from django.conf import settings
 from django.contrib import messages
@@ -27,12 +28,12 @@ from core.models import (
     Project,
 )
 from core.tasks import track_event, try_create_posthog_alias
-from ai_blog_bot.utils import get_seo_blog_bot_logger
+from ai_blog_bot.utils import get_ai_blog_bot_logger
 
 stripe.api_key = settings.STRIPE_SECRET_KEY
 
 
-logger = get_seo_blog_bot_logger(__name__)
+logger = get_ai_blog_bot_logger(__name__)
 
 
 class HomeView(TemplateView):
@@ -212,7 +213,7 @@ def create_checkout_session(request, pk, plan):
 
 
 @login_required
-def create_cusomter_portal_session(request):
+def create_customer_portal_session(request):
     user = request.user
     customer = djstripe_models.Customer.objects.get(subscriber=user)
 

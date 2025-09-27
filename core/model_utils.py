@@ -5,9 +5,9 @@ import requests
 from pydantic_ai import capture_run_messages
 
 from ai_blog_bot import settings 
-from ai_blog_bot.utils import get_seo_blog_bot_logger
+from ai_blog_bot.utils import get_ai_blog_bot_logger
 
-logger = get_seo_blog_bot_logger(__name__)
+logger = get_ai_blog_bot_logger(__name__)
 
 
 def generate_random_key():

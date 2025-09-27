@@ -44,16 +44,16 @@ from core.models import (
     ProjectPage,
 )
 from core.utils import get_or_create_project
-from ai_blog_bot.utils import get_seo_blog_bot_logger
+from ai_blog_bot.utils import get_ai_blog_bot_logger
 
-logger = get_seo_blog_bot_logger(__name__)
+logger = get_ai_blog_bot_logger(__name__)
 
 api = NinjaAPI(docs_url=None)
 
 
 @api.post("/scan", response=ProjectScanOut, auth=[session_auth])
 def scan_project(request: HttpRequest, data: ProjectScanIn):
-    profile = request.
+    profile = request.auth
     
     project = Project.objects.filter(profile=profile, url=data.url).first()
     if project:
@@ -110,7 +110,6 @@ def scan_project(request: HttpRequest, data: ProjectScanIn):
         }
 
 
-
 @api.post("/generate-title-suggestion", response=GenerateTitleSuggestionOut, auth=[session_auth])
 def generate_title_suggestion(request: HttpRequest, data: GenerateTitleSuggestionsIn):
     profile = request.auth
@@ -157,7 +156,6 @@ def generate_title_suggestion(request: HttpRequest, data: GenerateTitleSuggestio
         "status": "success",
         "message": "",
     }
-
 
 
 @api.post("/generate-title-from-idea", response=GenerateTitleSuggestionOut, auth=[session_auth])
@@ -218,8 +216,6 @@ def generate_title_from_idea(request: HttpRequest, data: GenerateTitleSuggestion
         raise e
 
 
-
-
 @api.post(
     "/generate-blog-content/{suggestion_id}", response=GeneratedContentOut, auth=[session_auth]
 )
@@ -272,7 +268,7 @@ def generate_blog_content(request: HttpRequest, suggestion_id: int):
         }
 
 
-@pai.post("/projects/{project_id}/update", response={200:dict}, auth=[session_auth])
+@api.post("/projects/{project_id}/update", response={200:dict}, auth=[session_auth])
 def update_project(request: HttpRequest, project_id: int):
     profile = request.auth
     logger.info("Updating project", project_id=project_id, profile_id=profile.id)
@@ -292,7 +288,6 @@ def update_project(request: HttpRequest, project_id: int):
     return {"status": "success"}
 
 
-
 @api.post(
     "/projects/{project_id}/toggle-auto-submission",
     response=ToggleAutoSubmissionOut,
@@ -306,8 +301,6 @@ def toggle_auto_submission(request: HttpRequest, project_id: int):
     project.save(update_fields=["enable_automatic_post_submission"])
 
     return {"success": "success", "enabled": project.enable_automatic_post_submission}
-
-
 
 
 @api.post("/update-title-score/{suggestion_id}", response={200: dict}, auth=[session_auth])
@@ -370,10 +363,6 @@ def add_pricing_page(request: HttpRequest, data: AddPricingPageIn):
     project_page.analyze_content()
 
     return {"status": "success", "message": "Pricing page added successfully"}
-
-
-
-
 
 
 @api.post("/add-competitor", response=CompetitorAnalysisOut, auth=[session_auth])
@@ -565,9 +554,7 @@ def toggle_project_keyword_use(request: HttpRequest, data: ToggleProjectKeywordU
             profile_id=profile.id,
         )
         return ToggleProjectKeywordUseOut(status="error", message=f"Failed to toggle use: {str(e)}")
-
-
-
+    
 
 @api.post("/keywords/delete", response=DeleteProjectKeywordOut, auth=[session_auth])
 def delete_proejct_keyword(request: HttpRequest, data: DeleteProjectKeywordIn):
@@ -595,8 +582,6 @@ def delete_proejct_keyword(request: HttpRequest, data: DeleteProjectKeywordIn):
         return DeleteProjectKeywordOut(
             status="error", message=f"Failed to delete keyword: {str(e)}" 
         )
-
-
 
 
 @api.post("/blog-posts/submit", response=BlogPostOut, auth=[superuser_api_auth])

@@ -3,7 +3,7 @@ from django.conf import settings
 from allauth.socialaccount.models import SocialApp
 
 
-def por_subscription_status(request):
+def pro_subscription_status(request):
     """
     Adds a 'has_pro_subscription' variable to the context.
     This variable is True if the user has an active pro subscription, False otherwise.
