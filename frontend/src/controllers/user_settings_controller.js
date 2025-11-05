@@ -1,3 +1,5 @@
+//  Fetches user and project settings from the backend, stores them in localStorage, and notifies other controllers when loaded.
+
 import { Controller } from "@hotwired/stimulus";
 
 export default class extends Controller {

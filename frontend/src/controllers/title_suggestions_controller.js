@@ -1,3 +1,5 @@
+// Manages title suggestion tabs, filters suggestions, and dynamically generates new ideas via API calls.
+
 import { Controller } from "@hotwired/stimulus";
 import { showMessage } from "../utils/messages";
 

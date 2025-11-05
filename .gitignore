@@ -162,3 +162,5 @@ prod-shell.sh
 # frontend/build/
 Thumbs.db
 try1.py
+try2.py
+.env_old

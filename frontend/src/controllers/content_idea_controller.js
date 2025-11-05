@@ -1,3 +1,5 @@
+// Handles user idea submission, calls backend to generate a title suggestion, and dynamically updates the suggestions list in the UI.
+
 import { Controller } from "@hotwired/stimulus";
 import { showMessage } from "../utils/messages";
 

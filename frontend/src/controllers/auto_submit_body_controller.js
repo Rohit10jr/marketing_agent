@@ -1,3 +1,5 @@
+// Dynamically manages blog key-value pairs in a form and serializes them into JSON before submission
+
 import { Controller } from "@hotwired/stimulus";
 
 export default class extends Controller {

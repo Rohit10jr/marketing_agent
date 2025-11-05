@@ -1,3 +1,5 @@
+// Handles opening, closing, and submitting user feedback.
+
 import { Controller } from "@hotwired/stimulus";
 import { showMessage } from "../utils/messages";
 

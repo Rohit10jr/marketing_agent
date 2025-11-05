@@ -1,3 +1,5 @@
+// Handles pricing page analysis submission, sends data via AJAX, and updates the UI with success or error feedback.
+
 import { Controller } from "@hotwired/stimulus";
 import { showMessage } from "../utils/messages";
 

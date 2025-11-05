@@ -1,3 +1,5 @@
+// Handles website scanning, project creation, and UI updates with progress indicators, error handling, and dynamic project listing.
+
 import { Controller } from "@hotwired/stimulus";
 import { showMessage } from "../utils/messages";
 

@@ -1,3 +1,5 @@
+// Handles liking or disliking a title suggestion, syncing the score with the backend and updating button visuals to reflect the current state.
+
 import { Controller } from "@hotwired/stimulus";
 import { showMessage } from "../utils/messages";
 

@@ -1,3 +1,5 @@
+// Copies text from an input to the clipboard and briefly changes the button style to confirm success.
+
 import { Controller } from "@hotwired/stimulus";
 
 export default class extends Controller {
