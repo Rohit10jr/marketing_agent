@@ -38,4 +38,9 @@ urlpatterns = [
         views.create_customer_portal_session,
         name="create_customer_portal_session",
     ),
+    # test
+    path('check_subscription/', views.check_subscription, name='check_subscription'),
+    path('debug_header/', views.debug_request_view, name='debug_header'),
+    path('blogpost_form/', views.blog_post_form_view, name='blogpost_form'),
+    
 ]
