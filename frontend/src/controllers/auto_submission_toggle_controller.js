@@ -1,3 +1,5 @@
+// Toggles automatic post submission for a project, syncing UI state with server response
+
 import { Controller } from "@hotwired/stimulus";
 
 export default class extends Controller {

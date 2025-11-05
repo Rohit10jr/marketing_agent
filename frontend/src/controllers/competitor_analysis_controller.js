@@ -1,3 +1,5 @@
+// Handles opening a dialog, submitting a competitor URL for analysis via API, showing loading/error states, and dynamically updating the UI with the analyzed competitor details.
+
 import { Controller } from "@hotwired/stimulus";
 
 export default class extends Controller {

@@ -1,3 +1,5 @@
+// Manages categorized suggestion lists (active/archived) and dynamically moves suggestions between them.
+
 import { Controller } from "@hotwired/stimulus";
 
 export default class extends Controller {

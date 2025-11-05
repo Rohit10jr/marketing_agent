@@ -1,3 +1,5 @@
+// Handles archiving and unarchiving of suggestions with backend updates and UI state changes.
+
 import { Controller } from "@hotwired/stimulus";
 import { showMessage } from "../utils/messages";
 

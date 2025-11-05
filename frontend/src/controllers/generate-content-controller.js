@@ -1,3 +1,5 @@
+// Handles AI blog content generation, updates the UI (loading, success, error), and dynamically displays the correct "Post" or "Upgrade" button based on user subscription and settings.
+
 import { Controller } from "@hotwired/stimulus";
 import { showMessage } from "../utils/messages";
 export default class extends Controller {

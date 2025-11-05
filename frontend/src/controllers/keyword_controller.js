@@ -1,3 +1,5 @@
+// Manages keyword trends — rendering D3 graphs, adding/deleting/toggling keywords, filtering/sorting them, and handling modal interactions dynamically.
+
 import { Controller } from "@hotwired/stimulus";
 import * as d3 from "d3";
 import { showMessage } from "../utils/messages";

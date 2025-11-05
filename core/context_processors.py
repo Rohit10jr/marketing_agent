@@ -1,6 +1,5 @@
-from django.conf import settings 
-
 from allauth.socialaccount.models import SocialApp
+from django.conf import settings
 
 
 def pro_subscription_status(request):
@@ -9,7 +8,13 @@ def pro_subscription_status(request):
     This variable is True if the user has an active pro subscription, False otherwise.
     """
     if request.user.is_authenticated and hasattr(request.user, "profile"):
+        print("-------------------------")
+        print(f"user subscription status: {request.user.profile.has_product_or_subscription}")
+        print("-------------------------")
         return {"has_pro_subscription": request.user.profile.has_product_or_subscription}
+    print("---------------------------------")
+    print("user doesnt have pro subscription")
+    print("---------------------------------")
     return {"has_pro_subscription": False}
 
 
@@ -20,20 +25,21 @@ def posthog_api_key(request):
 def available_social_providers(request):
     """
     Checks which social authentication providers are available.
-    Returns a list of provider names that are both configured in SOCIALACCOUNT_PROVIDERS and have corresponding SocialApp entries in the database.
+    Returns a list of provider names that are both configured in
+    SOCIALACCOUNT_PROVIDERS and have corresponding SocialApp entries in the database.
     """
     available_providers = []
 
-    # Get configured providers from setting
-    configured_providers= getattr(settings, "SOCIALACCOUNT_PROVIDERS", {})
+    # Get configured providers from settings
+    configured_providers = getattr(settings, "SOCIALACCOUNT_PROVIDERS", {})
 
-    # Check each configured provider for a corresponding ScoialApp
+    # Check each configured provider for a corresponding SocialApp
     for provider_name in configured_providers.keys():
         try:
             SocialApp.objects.get(provider=provider_name)
             available_providers.append(provider_name)
         except SocialApp.DoesNotExist:
-            pass
+            continue
 
     return {
         "available_social_providers": available_providers,

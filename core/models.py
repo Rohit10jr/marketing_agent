@@ -10,6 +10,9 @@ from django_q.tasks import async_task
 from pydantic_ai import Agent, RunContext
 from pydantic_ai.models.openai import OpenAIModel
 from pydantic_ai.providers.openai import OpenAIProvider
+from pydantic_ai.models.google import GoogleModel  
+from pydantic_ai.providers.google import GoogleProvider
+
 
 from core.base_models import BaseModel
 from core.choices import (
@@ -123,7 +126,7 @@ class Profile(BaseModel):
 
     @property
     def has_product_or_subscription(self):
-        return self.product is not None or self.subscription is not None or self.user.is_superuser
+        return self.product is not None or self.subscription is not None
 
     @property
     def number_of_active_projects(self):
@@ -286,9 +289,6 @@ class Project(BaseModel):
         if not markdown_content:
             logger.error(
                 "[Get Page Content] Failed to get page content",
-                title=title,
-                description=description,
-                markdown_content=markdown_content,
                 url=self.url,
             )
             return False
@@ -524,11 +524,10 @@ class Project(BaseModel):
         return result.data
 
     def find_competitors(self):
-        model = OpenAIModel(
-            "sonar",
-            provider=OpenAIProvider(
-                base_url="https://api.perplexity.ai",
-                api_key=settings.PERPLEXITY_API_KEY,
+        model = GoogleModel(
+            "gemini-2.5-flash",
+            provider=GoogleProvider(
+            api_key=settings.GEMINI_API_KEY_2,    
             ),
         )
         agent = Agent(
@@ -678,7 +677,7 @@ class BlogPostTitleSuggestion(BaseModel):
     archived = models.BooleanField(default=False)
 
     def __str__(self):
-        return f"{self.project.name}: {self.title}"
+        return f"{self.title}"
 
     @property
     def title_suggestion(self):
@@ -692,7 +691,7 @@ class BlogPostTitleSuggestion(BaseModel):
 
     def generate_content(self, content_type=ContentType.SHARING):
         agent = Agent(
-            "google-gla:gemini-2.5-flash",
+            "google-gla:gemini-2.0-flash-lite",
             output_type=BlogPostContent,
             deps_type=BlogPostGenerationContext,
             system_prompt=GENERATE_CONTENT_SYSTEM_PROMPTS[content_type],
@@ -745,7 +744,7 @@ class BlogPostTitleSuggestion(BaseModel):
         def add_title_details(ctx: RunContext[BlogPostGenerationContext]) -> str:
             title = ctx.deps.title_suggestion
             return f"""
-                Title Information:
+                This is the title suggestion gnerate by AI using project information:
                 - Title: {title.title}
                 - Description: {title.description}
                 - Category: {title.category}
@@ -768,6 +767,21 @@ class BlogPostTitleSuggestion(BaseModel):
             """
 
         @agent.system_prompt
+        def add_target_keywords(ctx: RunContext[BlogPostGenerationContext]) -> str:
+            if ctx.deps.project_keywords:
+                keywords_list = ", ".join(ctx.deps.project_keywords)
+                return f"""
+                    Focus Keywords for SEO
+                    The user wants to focus on these specific keywords in the blog post:
+                    {keywords_list}
+
+                    Please incorporate these keywords naturally throughout the content where appropriate.
+                    Don't force them in, but use them when they fit contextually and help improve the readability and SEO value of the post.
+                """  # noqa: E501
+            else:
+                return ""
+
+        @agent.system_prompt
         def valid_markdown_format() -> str:
             return """
                 IMPORTANT: Generate the content in valid markdown format.
@@ -781,10 +795,10 @@ class BlogPostTitleSuggestion(BaseModel):
         @agent.system_prompt
         def post_structure() -> str:
             return """
-                - Don't include blogpost title in the content. Start with the content.
-                - Don't start with a header or a subheader.
-                  Start with plain text as intro, then add subheaders as you see fit.
-            """
+                - Don't start with a title, header or a subheader (#, ##, ###). Instead start with a plain text as intro.
+                - Use '##' (h2 headers) for sections of the post where necessary.
+                - Don't use 3rd levle subheaders (###) or deeper. That should not be necessary for the post.
+            """  # noqa: E501
 
         @agent.system_prompt
         def filler_content() -> str:
@@ -806,11 +820,17 @@ class BlogPostTitleSuggestion(BaseModel):
             for page in self.project.project_pages.all()
         ]
 
+        project_keywords = [
+            pk.keyword.keyword_text
+            for pk in self.project.project_keywords.filter(use=True).select_related("keyword")
+        ]
+
         deps = BlogPostGenerationContext(
             project_details=self.project.project_details,
             title_suggestion=self.title_suggestion,
             project_pages=project_pages,
             content_type=content_type,
+            project_keywords=project_keywords,
         )
 
         result = run_agent_synchronously(
@@ -898,6 +918,7 @@ class GeneratedBlogPost(BaseModel):
 
         project = self.project
         settings = AutoSubmissionSetting.objects.filter(project=project).order_by("-id").first()
+
         if not settings or not settings.endpoint_url:
             logger.warning(
                 "No AutoSubmissionSetting or endpoint_url found for project", project_id=project.id
@@ -906,19 +927,58 @@ class GeneratedBlogPost(BaseModel):
 
         url = settings.endpoint_url
         headers = replace_placeholders(settings.header, self)
+        # content error
         body = replace_placeholders(settings.body, self)
+        # json not serializable error
+        # body = {
+        #     "title": self.title,
+        #     "description": self.description,
+        #     "slug": self.slug,
+        #     "tags": self.tags,
+        #     "content": self.content,
+        #     "status": "Published", 
+        #     }
+        
+        logger.info(
+            "[Submit Blog Post] Submitting blog post to endpoint",
+            project_id=project.id,
+            profile_id=project.profile.id,
+            endpoint_url=url,
+            headers_configured=bool(headers),
+            body_configured=bool(body),
+        )
 
         try:
-            response = requests.post(url, json=body, headers=headers, timeout=15)
+            session = requests.Session()
+            session.cookies.clear()
+
+            if headers is None:
+                headers = {}
+
+            if "content-type" not in headers and "Content-Type" not in headers:
+                headers["Content-Type"] = "application/json"
+            
+            import json
+            print("\n===== DEBUG =====")
+            print(f"URL: {url}")
+            print("HEADERS:")
+            for k, v in headers.items():
+                print(f"  {k}: {v}")
+            print("BODY:")
+            print("Body (entire blog):", json.dumps(body))
+            print("=========================\n")
+
+            response = session.post(url, json=body, headers=headers, timeout=15)
             response.raise_for_status()
             return True
+
         except requests.RequestException as e:
             logger.error(
-                "Failed to submit blog post to endpoint",
+                "[Submit Blog Post to Endpoint] Request error",
                 error=str(e),
                 url=url,
-                body=body,
                 headers=headers,
+                exc_info=True,
             )
             return False
 
@@ -988,7 +1048,7 @@ class ProjectPage(BaseModel):
         Should be called after get_page_content().
         """
         agent = Agent(
-            "google-gla:gemini-2.5-flash",
+            "google-gla:gemini-2.0-flash-lite",
             output_type=ProjectPageDetails,
             deps_type=WebPageContent,
             system_prompt=(
@@ -1252,6 +1312,8 @@ class Keyword(BaseModel):
     last_fetched_at = models.DateTimeField(
         auto_now=True, help_text="Timestamp of when the data was last fetched"
     )
+    got_related_keywords = models.BooleanField(default=False)
+    got_people_also_search_for_keywords = models.BooleanField(default=False)
 
     class Meta:
         unique_together = ("keyword_text", "country", "data_source")
@@ -1279,7 +1341,7 @@ class Keyword(BaseModel):
 
         try:
             response = requests.post(api_url, data=payload, headers=headers, timeout=30)
-            response.raise_for_status()  # Raises HTTPError for bad responses (4XX or 5XX)
+            response.raise_for_status()
 
             response_data = response.json()
 
@@ -1358,11 +1420,6 @@ class Keyword(BaseModel):
                     if trends_to_create:
                         KeywordTrend.objects.bulk_create(trends_to_create)
 
-            logger.info(
-                "[KeywordFetch] Successfully fetched and updated metrics.",
-                keyword_id=self.id,
-                keyword_text=self.keyword_text,
-            )
             return True
 
         except requests.exceptions.HTTPError as e:
@@ -1371,6 +1428,7 @@ class Keyword(BaseModel):
                 keyword_id=self.id,
                 keyword_text=self.keyword_text,
                 error=str(e),
+                exc_info=True,
                 status_code=e.response.status_code if e.response else None,
                 response_content=e.response.text[:500] if e.response else None,
             )
@@ -1389,6 +1447,7 @@ class Keyword(BaseModel):
                 keyword_id=self.id,
                 keyword_text=self.keyword_text,
                 error=str(e),
+                exc_info=True,
             )
             return False
         except Exception as e:
@@ -1397,6 +1456,7 @@ class Keyword(BaseModel):
                 keyword_id=self.id,
                 keyword_text=self.keyword_text,
                 error=str(e),
+                exc_info=True,
             )
             return False
 

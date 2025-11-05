@@ -1,3 +1,5 @@
+// Dynamically creates, positions, and displays a custom tooltip near an element.
+
 import { Controller } from "@hotwired/stimulus";
 
 export default class extends Controller {

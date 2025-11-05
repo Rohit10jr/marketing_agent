@@ -5,6 +5,10 @@ from core.models import Project
 
 
 class Command(BaseCommand):
+    """
+    backfill_project_analysis — Queues asynchronous content analysis tasks
+    for unanalyzed or specified projects, with options to force reanalysis.
+    """
     help = "Backfills analysis for all unanalyzed projects"
 
     def add_arguments(self, parser):

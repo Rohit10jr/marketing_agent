@@ -1,3 +1,5 @@
+// Handles enabling, disabling, and submitting blog post publishing requests with dynamic UI and event updates.
+
 import { Controller } from "@hotwired/stimulus";
 import { showMessage } from "../utils/messages";
 

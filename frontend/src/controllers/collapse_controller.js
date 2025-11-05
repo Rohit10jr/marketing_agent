@@ -1,3 +1,5 @@
+// Controls collapsible sections by toggling content visibility and rotating the chevron icon to indicate expand/collapse state.
+
 import { Controller } from "@hotwired/stimulus";
 
 export default class extends Controller {

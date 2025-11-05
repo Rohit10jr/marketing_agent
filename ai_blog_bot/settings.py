@@ -50,8 +50,6 @@ DEBUG = env("DEBUG")
 ALLOWED_HOSTS = env.list("ALLOWED_HOSTS")
 CSRF_TRUSTED_ORIGINS = env.list("CSRF_TRUSTED_ORIGINS")
 
-# Application definition
-
 INSTALLED_APPS = [
     "django.contrib.admin",
     "django.contrib.auth",
@@ -247,10 +245,15 @@ if GITHUB_CLIENT_ID != "":
 
 
 # Email configuration (Mailgun + MailHog + Console fallback)
+
+# Sandbox domain: sandbox9527e3e1fdab4b079ab7fb35c8dc5960.mailgun.org
+# Base URL: https://api.mailgun.net
+# Authorized recipients: rohit.devmind@gmail.com
+
 MAILGUN_API_KEY = env("MAILGUN_API_KEY", default="")
 ANYMAIL = {
     "MAILGUN_API_KEY": MAILGUN_API_KEY,
-    "MAILGUN_SENDER_DOMAIN": "marketingagents.in",
+    "MAILGUN_SENDER_DOMAIN": "sandbox9527e3e1fdab4b079ab7fb35c8dc5960.mailgun.org",
 }
 
 DEFAULT_FROM_EMAIL = "Rohit from Marketing Agents <rohit.devmind@gmail.com>"
@@ -258,7 +261,8 @@ SERVER_EMAIL = "Marketing Agents Errors <rohit.devmind@gmail.com>"
 
 if DEBUG:
     EMAIL_BACKEND = "django.core.mail.backends.smtp.EmailBackend"
-    EMAIL_HOST = "mailhog"  # Use the service name from docker-compose
+    # EMAIL_HOST = "mailhog"  # Use the service name from docker-compose
+    EMAIL_HOST = ""
     EMAIL_PORT = 1025
     EMAIL_USE_TLS = False
     EMAIL_HOST_USER = ""
@@ -393,6 +397,7 @@ if ENVIRONMENT == "prod" and SENTRY_DSN:
     Q_CLUSTER["error_reporter"]["sentry"] = {"dsn": SENTRY_DSN}
 
 POSTHOG_API_KEY = env("POSTHOG_API_KEY", default="")
+POSTHOG_HOST = env("POSTHOG_HOST", default="https://us.i.posthog.com")
 BUTTONDOWN_API_KEY = env("BUTTONDOWN_API_KEY", default="")
 
 STRIPE_LIVE_SECRET_KEY = env("STRIPE_LIVE_SECRET_KEY", default="")

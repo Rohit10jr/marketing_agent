@@ -1,3 +1,5 @@
+// Handles project detail form submission via AJAX to update data without page reload.
+
 import { Controller } from "@hotwired/stimulus";
 import { showMessage } from "../utils/messages";
 

@@ -1,3 +1,5 @@
+// Handles toggling between monthly and yearly pricing plans with corresponding UI and checkout updates.
+
 import { Controller } from "@hotwired/stimulus";
 
 export default class extends Controller {
