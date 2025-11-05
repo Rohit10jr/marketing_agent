@@ -42,6 +42,7 @@ from core.models import (
     Project,
     ProjectKeyword,
     ProjectPage,
+    Profile
 )
 from core.utils import get_or_create_project
 from ai_blog_bot.utils import get_ai_blog_bot_logger
@@ -51,6 +52,7 @@ logger = get_ai_blog_bot_logger(__name__)
 api = NinjaAPI(docs_url=None)
 
 
+# POST /scan — Scans a project URL, analyzes its content, and returns project data or errors.
 @api.post("/scan", response=ProjectScanOut, auth=[session_auth])
 def scan_project(request: HttpRequest, data: ProjectScanIn):
     profile = request.auth
@@ -110,6 +112,7 @@ def scan_project(request: HttpRequest, data: ProjectScanIn):
         }
 
 
+# POST /generate-title-suggestions — Generates multiple blog title suggestions (SEO or social) for a project and returns rendered HTML cards.
 @api.post("/generate-title-suggestion", response=GenerateTitleSuggestionOut, auth=[session_auth])
 def generate_title_suggestion(request: HttpRequest, data: GenerateTitleSuggestionsIn):
     profile = request.auth
@@ -158,6 +161,7 @@ def generate_title_suggestion(request: HttpRequest, data: GenerateTitleSuggestio
     }
 
 
+# POST /generate-title-from-idea — Generates a single blog title suggestion based on a user-provided idea or prompt and returns rendered HTML.
 @api.post("/generate-title-from-idea", response=GenerateTitleSuggestionOut, auth=[session_auth])
 def generate_title_from_idea(request: HttpRequest, data: GenerateTitleSuggestionsIn):
     profile = request.auth
@@ -216,6 +220,7 @@ def generate_title_from_idea(request: HttpRequest, data: GenerateTitleSuggestion
         raise e
 
 
+# POST /generate-blog-content/{suggestion_id} — Generates full blog content from a selected title suggestion and returns the generated article data.
 @api.post(
     "/generate-blog-content/{suggestion_id}", response=GeneratedContentOut, auth=[session_auth]
 )
@@ -268,6 +273,7 @@ def generate_blog_content(request: HttpRequest, suggestion_id: int):
         }
 
 
+# POST /projects/{project_id}/update — Updates project details like key features, audience, and links for the authenticated user’s project.
 @api.post("/projects/{project_id}/update", response={200:dict}, auth=[session_auth])
 def update_project(request: HttpRequest, project_id: int):
     profile = request.auth
@@ -288,6 +294,7 @@ def update_project(request: HttpRequest, project_id: int):
     return {"status": "success"}
 
 
+# POST /projects/{project_id}/toggle-auto-submission — Toggles automatic blog post submission on or off for a specific project.
 @api.post(
     "/projects/{project_id}/toggle-auto-submission",
     response=ToggleAutoSubmissionOut,
@@ -303,6 +310,7 @@ def toggle_auto_submission(request: HttpRequest, project_id: int):
     return {"success": "success", "enabled": project.enable_automatic_post_submission}
 
 
+# POST /update-title-score/{suggestion_id} — Updates the user-assigned score (-1, 0, or 1) for a specific blog title suggestion.
 @api.post("/update-title-score/{suggestion_id}", response={200: dict}, auth=[session_auth])
 def update_title_score(request: HttpRequest, suggestion_id: int, data: UpdateTitleScoreIn):
     profile = request.auth
@@ -329,6 +337,7 @@ def update_title_score(request: HttpRequest, suggestion_id: int, data: UpdateTit
         return {"status": "error", "message": f"Failed to update score: {str(e)}"}
 
 
+# POST /suggestions/{suggestion_id}/archive-status — Archives or unarchives a blog title suggestion for the authenticated user’s project.
 @api.post("/suggestions/{suggestion_id}/archive-status", response={200: dict}, auth=[session_auth])
 def update_archive_status(request: HttpRequest, suggestion_id: int, data: UpdateArchiveStatusIn):
     profile = request.auth
@@ -350,6 +359,7 @@ def update_archive_status(request: HttpRequest, suggestion_id: int, data: Update
         return {"status": "error", "message": str(e)}
 
 
+# POST /add-pricing-page — Adds and analyzes a pricing page for a project by fetching its content and performing content analysis.
 @api.post("/add-pricing-page", auth=[session_auth])
 def add_pricing_page(request: HttpRequest, data: AddPricingPageIn):
     profile = request.auth
@@ -365,6 +375,7 @@ def add_pricing_page(request: HttpRequest, data: AddPricingPageIn):
     return {"status": "success", "message": "Pricing page added successfully"}
 
 
+# POST /add-competitor — Adds a new competitor for a project, analyzes its website content, and returns detailed competitive insights.
 @api.post("/add-competitor", response=CompetitorAnalysisOut, auth=[session_auth])
 def add_competitor(request: HttpRequest, data: AddCompetitorIn):
     profile = request.auth
@@ -428,7 +439,7 @@ def add_competitor(request: HttpRequest, data: AddCompetitorIn):
         return {"status": "error", "message": f"An unexpected error occurred: {str(e)}"}
 
 
-
+# POST /submit-feedback — Records user feedback and usage context for improving the platform.
 @api.post("/submit-feedback", auth=[session_auth])
 def submit_feedback(request: HttpRequest, data: SubmitFeedbackIn):
     profile = request.auth
@@ -436,6 +447,7 @@ def submit_feedback(request: HttpRequest, data: SubmitFeedbackIn):
     return {"status": "success"}
 
 
+# GET /user/settings — Retrieves the user’s subscription status and project settings like auto-submission preferences.
 @api.get("/user/settings", response=UserSettingsOut, auth=[session_auth])
 def user_settings(request: HttpRequest, project_id: int):
     profile = request.auth
@@ -467,6 +479,7 @@ def user_settings(request: HttpRequest, project_id: int):
         raise
 
 
+# POST /keywords/add — Adds a new keyword to a project, fetches its SEO metrics (volume, CPC, trends), and links it to the user’s project.
 @api.post("/keywords/add", response=AddKeywordOut, auth=[session_auth])
 def add_keyword_to_project(request: HttpRequest, data: AddKeywordIn):
     profile = request.auth
@@ -533,6 +546,7 @@ def add_keyword_to_project(request: HttpRequest, data: AddKeywordIn):
         return {"status": "error", "message": f"An unexpected error occurred: {str(e)}"}
 
 
+# POST /keywords/toggle-use — Toggles whether a keyword is marked as “in use” for a specific project.
 @api.post("/keywords/toggle-use", response=ToggleProjectKeywordUseOut, auth=[session_auth])
 def toggle_project_keyword_use(request: HttpRequest, data: ToggleProjectKeywordUseIn):
     profile = request.auth 
@@ -554,8 +568,9 @@ def toggle_project_keyword_use(request: HttpRequest, data: ToggleProjectKeywordU
             profile_id=profile.id,
         )
         return ToggleProjectKeywordUseOut(status="error", message=f"Failed to toggle use: {str(e)}")
-    
 
+
+# POST /keywords/delete — Removes a keyword association from a project without deleting the keyword globally.
 @api.post("/keywords/delete", response=DeleteProjectKeywordOut, auth=[session_auth])
 def delete_proejct_keyword(request: HttpRequest, data: DeleteProjectKeywordIn):
     profile = request.auth
@@ -564,7 +579,7 @@ def delete_proejct_keyword(request: HttpRequest, data: DeleteProjectKeywordIn):
         project_keyword = get_object_or_404(
             ProjectKeyword, project=project, keyword_id=data.keyword_id
         )
-        keyword_text = project_keyword.keyword,keyword_text
+        keyword_text = project_keyword.keyword.keyword_text
         project_keyword.delete()
         return DeleteProjectKeywordOut(
             status="success", message=f"Keyword '{keyword_text}' removed from project"
@@ -584,6 +599,8 @@ def delete_proejct_keyword(request: HttpRequest, data: DeleteProjectKeywordIn):
         )
 
 
+# POST /blog-posts/submit — Allows a superuser to manually create and submit a new blog post with title, content, tags, and status.
+# @api.post("/blog-posts/submit", response=BlogPostOut)
 @api.post("/blog-posts/submit", response=BlogPostOut, auth=[superuser_api_auth])
 def submit_blog_post(request: HttpRequest, data: BlogPostIn):
     try:
@@ -593,7 +610,7 @@ def submit_blog_post(request: HttpRequest, data: BlogPostIn):
             slug=data.slug,
             tags=data.tags,
             content=data.content,
-            status=data.status,
+            status=data.status,            # icon and image are ignored for now (file upload not handled)
         )
 
         return BlogPost(status="Success", message="Blog Post submitted successfully.")
@@ -601,28 +618,96 @@ def submit_blog_post(request: HttpRequest, data: BlogPostIn):
         return BlogPostOut(status="error", message=f"Failed to submit blog post: {str(e)}")
 
 
+# POST /post-generated-blog-post — Publishes an AI-generated blog post to its target endpoint and marks it as posted upon success.
+
 @api.post("/post-generated-blog-post", response=PostGeneratedBlogPostOut, auth=[session_auth])
 def post_generated_blog_post(request: HttpRequest, data: PostGeneratedBlogPostIn):
     profile = request.auth
-
     blog_post_id = data.id
+
+    print("--- Profile ---", profile)
+    print("--- Blog post id ---", blog_post_id)
     if not blog_post_id:
         return {"status": "error", "message": "Missing generated blog post id."}
     try:
         generated_post = GeneratedBlogPost.objects.get(id=blog_post_id)
+        print("--- Generated Post ---", generated_post.content[:20])
+        
         if generated_post.project and generated_post.project.profile != profile:
-            return {"status": "error", "message": "Forbidden: You do not have access to this post"}
+            print("--- Inside Forbidden if Condition ---")
+
+            return {"status": "error", "message": "Forbidden: You do not have access to this post."}
         result = generated_post.submit_blog_post_to_endpoint()
         if result is True:
+            print("--- Inside if Result is True Condition ---")
+
             generated_post.posted = True
             generated_post.date_posted = timezone.now()
             generated_post.save(update_fields=["posted", "date_posted"])
-            return {"status": "success", "message": "Blog Post published!"}
+            return {"status": "success", "message": "Blog post published!"}
         else:
-            return {"status": "error", "message":"Failed to post blog"}
-        
+            print("--- Inside else Result is False Condition ---")
+            return {"status": "error", "message": "Failed to post blog."}
     except GeneratedBlogPost.DoesNotExist:
-        return {"status": "error", "message": "Generated blog post not found"}
+        print("--- Inside First Exception Condition ---")
+
+        return {"status": "error", "message": "Generated blog post not found."}
     except Exception as e:
+        print("--- Inside Second Exception Condition ---")
+
         logger.error("Failed to post generated blog post", error=str(e), blog_post_id=blog_post_id)
         return {"status": "error", "message": str(e)}
+
+# test view
+# works fine without auth
+@api.post("/blog-submit-test", response=BlogPostOut, auth=[superuser_api_auth])
+def submit_blog_post(request: HttpRequest, data: BlogPostIn):
+    try:
+        # --- Debug incoming request ---
+        print("\n----- REQUEST DEBUG INFO -----")
+        print("Headers:", dict(request.headers))
+        try:
+            body = request.body.decode("utf-8")
+        except Exception as e:
+            body = f"Error reading body: {e}"
+        print("Body:", body[:100])  # show first 300 chars only for safety
+        print("------------------------------\n")
+
+        BlogPost.objects.create(
+            title=data.title,
+            description=data.description,
+            slug=data.slug,
+            tags=data.tags,
+            content=data.content,
+            status=data.status,
+            # icon and image are ignored for now (file upload not handled)
+        )
+        return BlogPostOut(status="success", message="Blog post submitted successfully.")
+    except Exception as e:
+        return BlogPostOut(status="error", message=f"Failed to submit blog post: {str(e)}")
+
+
+
+
+# proves the user is superuser and verifies the profile key
+# @api.get("/auth-test")
+@api.get("/auth-test", auth=[superuser_api_auth] )
+def test_auth_view(request: HttpRequest):
+    """
+    Simple endpoint to verify that API key authentication works.
+    """
+    try:
+        p = Profile.objects.get(key="KAbzT98vpV")
+        is_superuser = p.user.is_superuser
+    except Profile.DoesNotExist:
+        is_superuser = None
+    headers_dict = dict(request.headers)
+
+    return {
+        "status": "success",
+        "username": p.user.username,
+        "profile_id": p.id,
+        "api_key_used": p.key,
+        "verified_directly": is_superuser,
+        "header": headers_dict
+    }

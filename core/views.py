@@ -13,6 +13,8 @@ from django.contrib.messages.views import SuccessMessageMixin
 from django.db.models import Count, Prefetch, Q
 from django.shortcuts import redirect
 from django.urls import reverse, reverse_lazy
+from django.http import JsonResponse
+from django.shortcuts import render
 from django.views.generic import DetailView, ListView, TemplateView, UpdateView
 from django_q.tasks import async_task
 from djstripe import models as djstripe_models
@@ -158,13 +160,19 @@ class PricingView(TemplateView):
 
         if self.request.user.is_authenticated:
             try:
-                profile = self.request.profile
+                profile = self.request.user.profile
                 context["has_pro_subscription"] = profile.has_product_or_subscription
+
+                print("-------------------------")
+                print("PricingView")
+                print(f"user subscription status: {context["has_pro_subscription"]}")
+                print("-------------------------")
+
             except Profile.DoesNotExist:
                 context["has_pro_subscription"] = False
         else:
             context["has_pro_subscription"] = False
-        
+
         context["early_bird_spots_left"] = 20 - number_of_subscribed_users - 1
 
         return context
@@ -193,7 +201,7 @@ def create_checkout_session(request, pk, plan):
         customer=customer.id,
         payment_method_types=["card"],
         allow_promotion_codes=True,
-        automatic_tax={"enabled": True},
+        # automatic_tax={"enabled": True},
         line_items=[
             {
                 "price": price.id,
@@ -281,9 +289,18 @@ class ProjectDetailView(LoginRequiredMixin, DetailView):
         context["active_suggestions"] = active_suggestions
 
         context["has_pro_subscription"] = self.request.user.profile.has_active_subscription
+                
+        print("-------------------------")
+        print("ProjectDetailView")
+        # print(f"user subscription status: {context["has_pro_subscription"]}")
+        print("Active subscription:", self.request.user.profile.has_active_subscription)
+        print("Product subscription:", self.request.user.profile.has_product_or_subscription)
+        print("-------------------------")
+
         context["has_auto_submission_setting"] = AutoSubmissionSetting.objects.filter(
             project=project
         ).exists()
+
 
         return context
 
@@ -399,7 +416,47 @@ class GeneratedBlogPostDetailView(LoginRequiredMixin, DetailView):
     context_object_name = "generated_object"
 
     def get_quersyet(self):
-        return GeneratedBlogPost.objects.filter(
+        return GeneatedBlogPost.objects.filter(
             project__profile=self.request.user.profile,
             project__pk=self.kwargs["project_pk"]
         )
+
+# ----------------------------
+#          test view
+# ----------------------------
+
+def check_subscription(request):
+    """
+    Adds a 'has_pro_subscription' variable to the context.
+    This variable is True if the user has an active pro subscription, False otherwise.
+    """
+    if request.user.is_authenticated and hasattr(request.user, "profile"):
+        has_subscription = request.user.profile.has_product_or_subscription
+        return JsonResponse({"has_pro_subscription": has_subscription})
+    return JsonResponse({"has_pro_subscription": False})
+
+
+def debug_request_view(request):
+    try:
+        body = request.body.decode("utf-8")
+    except Exception as e:
+        body = f"Error reading body: {e}"
+
+    headers = dict(request.headers)
+    method = request.method
+
+    print("\n----- REQUEST DEBUG INFO -----")
+    print(f"Method: {method}")
+    print("Headers:", headers)
+    print("Body:", body[:100])
+    print("------------------------------\n")
+
+    return JsonResponse({
+        "method": method,
+        "headers": headers,
+        "body": body[:100],
+    })
+
+
+def blog_post_form_view(request):
+    return render(request, "blog_post_form.html")
