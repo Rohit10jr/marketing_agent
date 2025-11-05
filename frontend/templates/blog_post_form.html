@@ -1,0 +1,89 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <title>Create Blog Post</title>
+</head>
+<body>
+    <h1>Create Blog Post</h1>
+
+    <form id="blogForm" enctype="multipart/form-data">
+        {% csrf_token %}
+        <label>Title:</label><br>
+        <input type="text" name="title" maxlength="250" required><br><br>
+
+        <label>Description:</label><br>
+        <textarea name="description" rows="3"></textarea><br><br>
+
+        <label>Slug:</label><br>
+        <input type="text" name="slug" maxlength="250" required><br><br>
+
+        <label>Tags (comma-separated):</label><br>
+        <input type="text" name="tags"><br><br>
+
+        <label>Content:</label><br>
+        <textarea name="content" rows="6"></textarea><br><br>
+
+        <label>Icon:</label><br>
+        <input type="file" name="icon" accept="image/*"><br><br>
+
+        <label>Image:</label><br>
+        <input type="file" name="image" accept="image/*"><br><br>
+
+        <label>Status:</label><br>
+        <select name="status">
+            <option value="DRAFT">Draft</option>
+            <option value="PUBLISHED">Published</option>
+            <option value="ARCHIVED">Archived</option>
+        </select><br><br>
+
+        <button type="submit">Save</button>
+    </form>
+
+    <p id="responseMessage" style="font-weight: bold; color: green;"></p>
+
+    <script>
+        document.getElementById("blogForm").addEventListener("submit", async function(event) {
+            event.preventDefault(); // stop normal form submission
+
+            const form = event.target;
+            const formData = new FormData(form);
+
+            // Convert formData to JSON (file uploads are skipped since your API ignores them)
+            const data = {
+                title: formData.get("title"),
+                description: formData.get("description"),
+                slug: formData.get("slug"),
+                tags: formData.get("tags"),
+                content: formData.get("content"),
+                status: formData.get("status")
+            };
+
+            try {
+                const response = await fetch("/api/blog-submit-test?api_key=KAbzT98vpV", {
+                    method: "POST",
+                    headers: {
+                        "Content-Type": "application/json",
+                        "X-CSRFToken": "{{ csrf_token }}",  // optional, only if CSRF is enforced
+                    },
+                    body: JSON.stringify(data)
+                });
+
+                const result = await response.json();
+
+                const msg = document.getElementById("responseMessage");
+                if (result.status === "success") {
+                    msg.style.color = "green";
+                    msg.textContent = result.message;
+                    form.reset();
+                } else {
+                    msg.style.color = "red";
+                    msg.textContent = result.message;
+                }
+            } catch (error) {
+                document.getElementById("responseMessage").textContent = "Error: " + error.message;
+            }
+        });
+    </script>
+</body>
+</html>
