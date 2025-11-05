@@ -6,6 +6,10 @@ from core.tasks import schedule_project_competitor_analysis
 
 
 class Command(BaseCommand):
+    """
+    backfill_project_competitor_analysis — Queues asynchronous competitor analysis
+    tasks for projects lacking analyzed competitors, with optional force or ID-based targeting.
+    """
     help = "Backfills competitor analysis for projects without analyzed competitors"
 
     def add_arguments(self, parser):

@@ -5,6 +5,10 @@ from core.models import Project
 
 
 class Command(BaseCommand):
+    """
+    backfill_project_markdown_content — Queues asynchronous scraping tasks 
+    to fetch and backfill page content for unscraped or specified projects, with an option to force rescraping.
+    """
     help = "Backfills page content for all unscraped projects"
 
     def add_arguments(self, parser):

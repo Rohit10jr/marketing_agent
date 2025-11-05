@@ -6,6 +6,10 @@ from core.tasks import schedule_project_page_analysis
 
 
 class Command(BaseCommand):
+    """
+    backfill_project_page_analysis — Queues asynchronous tasks to analyze project pages 
+    for eligible projects, optionally forcing reanalysis or targeting specific project IDs.
+    """
     help = "Backfills page analysis for projects without analyzed pages"
 
     def add_arguments(self, parser):
