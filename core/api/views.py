@@ -1,7 +1,7 @@
 from django.http import HttpRequest
 from django.shortcuts import get_object_or_404
 from django.template.loader import render_to_string
-from django.utils import timezone 
+from django.utils import timezone
 from ninja import NinjaAPI
 
 from core.api.auth import session_auth, superuser_api_auth
@@ -42,7 +42,7 @@ from core.models import (
     Project,
     ProjectKeyword,
     ProjectPage,
-    Profile
+    Profile,
 )
 from core.utils import get_or_create_project
 from ai_blog_bot.utils import get_ai_blog_bot_logger
@@ -56,7 +56,7 @@ api = NinjaAPI(docs_url=None)
 @api.post("/scan", response=ProjectScanOut, auth=[session_auth])
 def scan_project(request: HttpRequest, data: ProjectScanIn):
     profile = request.auth
-    
+
     project = Project.objects.filter(profile=profile, url=data.url).first()
     if project:
         return {
@@ -71,7 +71,7 @@ def scan_project(request: HttpRequest, data: ProjectScanIn):
             "status": "error",
             "message": "Project already exists",
         }
-    
+
     project = get_or_create_project(profile.id, data.url, source="scan_project")
 
     got_content = project.get_page_content()
@@ -82,10 +82,10 @@ def scan_project(request: HttpRequest, data: ProjectScanIn):
     else:
         project.delete()
         return {
-            "status" :"error",
+            "status": "error",
             "message": "Failed to get page content",
         }
-    
+
     if analyzed_project:
         return {
             "status": "success",
@@ -93,28 +93,26 @@ def scan_project(request: HttpRequest, data: ProjectScanIn):
             "name": project.name,
             "type": project.get_type_display(),
             "url": project.url,
-            "summary": project.summary
+            "summary": project.summary,
         }
-    
     else:
         logger.error(
-            "[Scan project] Project has no content",
+            "[Scan Project] Project has no content",
             got_content=got_content,
             analyzed_project=analyzed_project,
             project_id=project.id if project else None,
             url=data.url,
         )
-
         project.delete()
         return {
             "status": "error",
-            "message": "Failed to analyze project"
+            "message": "Failed to analyze project",
         }
 
 
 # POST /generate-title-suggestions — Generates multiple blog title suggestions (SEO or social) for a project and returns rendered HTML cards.
-@api.post("/generate-title-suggestion", response=GenerateTitleSuggestionOut, auth=[session_auth])
-def generate_title_suggestion(request: HttpRequest, data: GenerateTitleSuggestionsIn):
+@api.post("/generate-title-suggestions", response=GenerateTitleSuggestionsOut, auth=[session_auth])
+def generate_title_suggestions(request: HttpRequest, data: GenerateTitleSuggestionsIn):
     profile = request.auth
     project = get_object_or_404(Project, id=data.project_id, profile=profile)
 
@@ -127,9 +125,9 @@ def generate_title_suggestion(request: HttpRequest, data: GenerateTitleSuggestio
             "status": "error",
             "message": f"Invalid content type: {data.content_type}",
         }
-    
+
     if (
-        profile.number_of_title_suggestions + data.num_titles >=20
+        profile.number_of_title_suggestions + data.num_titles >= 20
         and not profile.has_active_subscription
     ):
         return {
@@ -138,18 +136,25 @@ def generate_title_suggestion(request: HttpRequest, data: GenerateTitleSuggestio
             "status": "error",
             "message": "Title generation limit reached. Consider <a class='underline' href='/pricing'>upgrading</a>?",  # noqa: E501
         }
-    
+
     suggestions = project.generate_title_suggestions(
         content_type=content_type, num_titles=data.num_titles
     )
 
+    # Render HTML for each suggestion using the Django template
     suggestions_html = []
     for suggestion in suggestions:
         context = {
-            "suggestions": suggestion, 
+            "suggestion": suggestion,
             "has_pro_subscription": profile.has_active_subscription,
-            "has_auto_subsmission_setting": project.has_auto_submission_setting,
+            "has_auto_submission_setting": project.has_auto_submission_setting,
         }
+        
+        print("-------------------------")
+        print("ninja api - generate_title_suggestions")
+        print(f"user subscription status: {context["has_pro_subscription"]}")
+        print("-------------------------")
+
         html = render_to_string("components/blog_post_suggestion_card.html", context)
         suggestions_html.append(html)
 
@@ -274,20 +279,21 @@ def generate_blog_content(request: HttpRequest, suggestion_id: int):
 
 
 # POST /projects/{project_id}/update — Updates project details like key features, audience, and links for the authenticated user’s project.
-@api.post("/projects/{project_id}/update", response={200:dict}, auth=[session_auth])
+@api.post("/projects/{project_id}/update", response={200: dict}, auth=[session_auth])
 def update_project(request: HttpRequest, project_id: int):
     profile = request.auth
     logger.info("Updating project", project_id=project_id, profile_id=profile.id)
     project = get_object_or_404(Project, id=project_id, profile=profile)
 
+    # Update project fields from form data
     project.key_features = request.POST.get("key_features", "")
     project.target_audience_summary = request.POST.get("target_audience_summary", "")
-    project.pain_points = request.POST.get("pain_ponits")
-    project.product_usage = request.POST.get("product_usage")
-    project.links = request.POST.get("links")
-    project.blog_theme = request.POST.get("blog_theme")
-    project.founders = request.POST.get("founders")
-    project.language = request.POST.get("language")
+    project.pain_points = request.POST.get("pain_points", "")
+    project.product_usage = request.POST.get("product_usage", "")
+    project.links = request.POST.get("links", "")
+    project.blog_theme = request.POST.get("blog_theme", "")
+    project.founders = request.POST.get("founders", "")
+    project.language = request.POST.get("language", "")
 
     project.save()
 
@@ -307,7 +313,7 @@ def toggle_auto_submission(request: HttpRequest, project_id: int):
     project.enable_automatic_post_submission = not project.enable_automatic_post_submission
     project.save(update_fields=["enable_automatic_post_submission"])
 
-    return {"success": "success", "enabled": project.enable_automatic_post_submission}
+    return {"status": "success", "enabled": project.enable_automatic_post_submission}
 
 
 # POST /update-title-score/{suggestion_id} — Updates the user-assigned score (-1, 0, or 1) for a specific blog title suggestion.
@@ -400,8 +406,8 @@ def add_competitor(request: HttpRequest, data: AddCompetitorIn):
         if not got_content or not got_name_and_description:
             competitor.delete()
             return {
-                "status" :"error",
-                "message": "Failed to get page content for this competitor URL"
+                "status": "error",
+                "message": "Failed to get page content for this competitor URL",
             }
 
         analyzed = competitor.analyze_competitor()
@@ -443,7 +449,7 @@ def add_competitor(request: HttpRequest, data: AddCompetitorIn):
 @api.post("/submit-feedback", auth=[session_auth])
 def submit_feedback(request: HttpRequest, data: SubmitFeedbackIn):
     profile = request.auth
-    Feedback.objects.create(profile=profile, feedback=data.feedback, page=data.usage)
+    Feedback.objects.create(profile=profile, feedback=data.feedback, page=data.page)
     return {"status": "success"}
 
 
@@ -467,14 +473,13 @@ def user_settings(request: HttpRequest, project_id: int):
         data = {"profile": profile_data, "project": project_data}
 
         return data
-    
     except Exception as e:
         logger.error(
-            "Error fetching user settigns",
+            "Error fetching user settings",
             error=str(e),
             project_id=project_id,
             profile_id=profile.id,
-            exc_info=True
+            exc_info=True,
         )
         raise
 
@@ -487,14 +492,14 @@ def add_keyword_to_project(request: HttpRequest, data: AddKeywordIn):
 
     keyword_text_cleaned = data.keyword_text.strip().lower()
     if not keyword_text_cleaned:
-        return {"status": "error", "message": "keyword text cannot be empty"}
+        return {"status": "error", "message": "Keyword text cannot be empty."}
 
     try:
-        keyword, created = keyword.objects.gte_or_create(
-            keyword_text=keyword_text_cleaned
+        keyword, created = Keyword.objects.get_or_create(
+            keyword_text=keyword_text_cleaned,
         )
 
-        project_keyword, pk_cleaned = ProjectKeyword.objects.get_or_create(
+        project_keyword, pk_created = ProjectKeyword.objects.get_or_create(
             project=project, keyword=keyword
         )
 
@@ -549,8 +554,7 @@ def add_keyword_to_project(request: HttpRequest, data: AddKeywordIn):
 # POST /keywords/toggle-use — Toggles whether a keyword is marked as “in use” for a specific project.
 @api.post("/keywords/toggle-use", response=ToggleProjectKeywordUseOut, auth=[session_auth])
 def toggle_project_keyword_use(request: HttpRequest, data: ToggleProjectKeywordUseIn):
-    profile = request.auth 
-
+    profile = request.auth
     try:
         project = get_object_or_404(Project, id=data.project_id, profile=profile)
         project_keyword = get_object_or_404(
@@ -561,8 +565,8 @@ def toggle_project_keyword_use(request: HttpRequest, data: ToggleProjectKeywordU
         return ToggleProjectKeywordUseOut(status="success", use=project_keyword.use)
     except Exception as e:
         logger.error(
-            "Failed to toggle ProjectKeyword use failed",
-            error=(str(e)),
+            "Failed to toggle ProjectKeyword use field",
+            error=str(e),
             project_id=data.project_id,
             keyword_id=data.keyword_id,
             profile_id=profile.id,
@@ -572,7 +576,7 @@ def toggle_project_keyword_use(request: HttpRequest, data: ToggleProjectKeywordU
 
 # POST /keywords/delete — Removes a keyword association from a project without deleting the keyword globally.
 @api.post("/keywords/delete", response=DeleteProjectKeywordOut, auth=[session_auth])
-def delete_proejct_keyword(request: HttpRequest, data: DeleteProjectKeywordIn):
+def delete_project_keyword(request: HttpRequest, data: DeleteProjectKeywordIn):
     profile = request.auth
     try:
         project = get_object_or_404(Project, id=data.project_id, profile=profile)
@@ -583,19 +587,17 @@ def delete_proejct_keyword(request: HttpRequest, data: DeleteProjectKeywordIn):
         project_keyword.delete()
         return DeleteProjectKeywordOut(
             status="success", message=f"Keyword '{keyword_text}' removed from project"
-        
         )
-
     except Exception as e:
         logger.error(
-            "Failed to delete ProjectKeyword", 
+            "Failed to delete ProjectKeyword",
             error=str(e),
             project_id=data.project_id,
             keyword_id=data.keyword_id,
             profile_id=profile.id,
         )
         return DeleteProjectKeywordOut(
-            status="error", message=f"Failed to delete keyword: {str(e)}" 
+            status="error", message=f"Failed to delete keyword: {str(e)}"
         )
 
 
@@ -610,16 +612,15 @@ def submit_blog_post(request: HttpRequest, data: BlogPostIn):
             slug=data.slug,
             tags=data.tags,
             content=data.content,
-            status=data.status,            # icon and image are ignored for now (file upload not handled)
+            status=data.status,
+            # icon and image are ignored for now (file upload not handled)
         )
-
-        return BlogPost(status="Success", message="Blog Post submitted successfully.")
+        return BlogPostOut(status="success", message="Blog post submitted successfully.")
     except Exception as e:
         return BlogPostOut(status="error", message=f"Failed to submit blog post: {str(e)}")
 
 
 # POST /post-generated-blog-post — Publishes an AI-generated blog post to its target endpoint and marks it as posted upon success.
-
 @api.post("/post-generated-blog-post", response=PostGeneratedBlogPostOut, auth=[session_auth])
 def post_generated_blog_post(request: HttpRequest, data: PostGeneratedBlogPostIn):
     profile = request.auth
@@ -658,7 +659,10 @@ def post_generated_blog_post(request: HttpRequest, data: PostGeneratedBlogPostIn
         logger.error("Failed to post generated blog post", error=str(e), blog_post_id=blog_post_id)
         return {"status": "error", "message": str(e)}
 
-# test view
+
+# -------------------------
+#        test view
+# -------------------------
 # works fine without auth
 @api.post("/blog-submit-test", response=BlogPostOut, auth=[superuser_api_auth])
 def submit_blog_post(request: HttpRequest, data: BlogPostIn):
@@ -685,8 +689,6 @@ def submit_blog_post(request: HttpRequest, data: BlogPostIn):
         return BlogPostOut(status="success", message="Blog post submitted successfully.")
     except Exception as e:
         return BlogPostOut(status="error", message=f"Failed to submit blog post: {str(e)}")
-
-
 
 
 # proves the user is superuser and verifies the profile key
