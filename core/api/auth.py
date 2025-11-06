@@ -12,8 +12,8 @@ class APIKeyAuth(APIKeyQuery):
 
     def authenticate(self, request: HttpRequest, key: str) -> Profile | None:
         logger.info(
-            "[Django Ninja Auth] API Request with key", 
-            key=key
+            "[Django Ninja Auth] API Request with key",
+            key=key,
         )
         try:
             return Profile.objects.get(key=key)
@@ -23,24 +23,23 @@ class APIKeyAuth(APIKeyQuery):
 
 
 class SessionAuth:
-    """ Authentication via django session """
+    """Authentication via Django session"""
 
     def authenticate(self, request: HttpRequest) -> Profile | None:
         if hasattr(request, "user") and request.user.is_authenticated:
             logger.info(
                 "[Django Ninja Auth] API Request with authenticated user",
-                user_id=request.user.id
+                user_id=request.user.id,
             )
-
             try:
                 return request.user.profile
             except Profile.DoesNotExist:
-                logger.warning("[Django Ninja Auth] No Profile for user", user_id=request.user.id)
+                logger.warning("[Django Ninja Auth] No profile for user", user_id=request.user.id)
                 return None
-            return None
-        
-        def __call__(self, request: HttpRequest):
-            return self.authenticate(request)
+        return None
+
+    def __call__(self, request: HttpRequest):
+        return self.authenticate(request)
 
 
 class SuperuserAPIKeyAuth(APIKeyQuery):
@@ -55,8 +54,9 @@ class SuperuserAPIKeyAuth(APIKeyQuery):
                 "[Django Ninja Auth] Non-superuser attempted admin access",
                 profile_id=profile.user.id,
             )
+            return None
         except Profile.DoesNotExist:
-            logger.warning('[Django Ninja Auth] Profile does not exist', key=key)
+            logger.warning("[Django Ninja Auth] Profile does not exist", key=key)
             return None
 
 

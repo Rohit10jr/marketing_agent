@@ -1,5 +1,5 @@
-import posthog 
-from django.conf import settings 
+import posthog
+from django.conf import settings
 from django.forms.utils import ErrorList
 
 from core.choices import KeywordDataSource
@@ -30,24 +30,24 @@ class DivErrorList(ErrorList):
                 </div>
               </div>
             </div>
-         """ 
+         """  # noqa: E501
 
 
 def replace_placeholders(data, blog_post):
     """
-    Recursively replace values in curly braces (e.g., '{{ slug }}' )
+    Recursively replace values in curly braces (e.g., '{{ slug }}')
     in a dict with the corresponding attribute from blog_post.
     """
-
     if isinstance(data, dict):
         return {k: replace_placeholders(v, blog_post) for k, v in data.items()}
     elif isinstance(data, list):
         return [replace_placeholders(item, blog_post) for item in data]
     elif isinstance(data, str):
-        import re 
+        import re
 
         def repl(match):
             attr = match.group(1).strip()
+            # Support nested attributes (e.g., title.title)
             value = blog_post
             for part in attr.split("."):
                 value = getattr(value, part, match.group(0))
@@ -63,9 +63,9 @@ def replace_placeholders(data, blog_post):
 def get_or_create_project(profile_id, url, source=None):
     profile = Profile.objects.get(id=profile_id)
     project, created = Project.objects.get_or_create(profile=profile, url=url)
-    
+
     project_metadata = {
-        "source": source, 
+        "source": source,
         "profile_id": profile_id,
         "profile_email": profile.user.email,
         "project_id": project.id,
@@ -76,7 +76,7 @@ def get_or_create_project(profile_id, url, source=None):
     if created:
         if settings.POSTHOG_API_KEY:
             posthog.capture(
-                profile.user.email,
+                distinct_id=profile.user.email,
                 event="project_created",
                 properties=project_metadata,
             )
