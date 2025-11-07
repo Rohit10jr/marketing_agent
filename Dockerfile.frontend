@@ -1,0 +1,17 @@
+# Dockerfile.frontend
+FROM node:20-slim as frontend_build
+
+WORKDIR /usr/src/app
+
+# Install Node dependencies from package.json
+COPY package.json package-lock.json ./
+RUN npm install
+
+# Copy source code and start the development server
+COPY . .
+
+EXPOSE 3000 # Typical port for a frontend dev server
+
+# Command to run the development server
+CMD ["npm", "run", "start"] 
+# Ensure your package.json has a 'start' script that runs your Stimulus/Webpack dev server
