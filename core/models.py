@@ -331,21 +331,67 @@ class Project(BaseModel):
             model_name="Project",
         )
 
-        self.name = result.data.name
-        self.type = result.data.type
-        self.summary = result.data.summary
-        self.blog_theme = result.data.blog_theme
-        self.founders = result.data.founders
-        self.key_features = result.data.key_features
-        self.target_audience_summary = result.data.target_audience_summary
-        self.pain_points = result.data.pain_points
-        self.product_usage = result.data.product_usage
-        self.links = result.data.links
-        self.language = result.data.language
-        self.proposed_keywords = result.data.proposed_keywords
-        self.location = result.data.location
-        self.date_analyzed = timezone.now()
-        self.save()
+        # --- DEBUGGING START ---
+        # print("\n==================== AGENT DEBUG ====================")
+        # print("Raw result type:", type(result))
+        # # pprint.pprint(result.__dict__ if hasattr(result, "__dict__") else result)
+        # def truncate_dict(obj, limit=100):
+        #     """Recursively truncate string values in dicts/lists to `limit` chars."""
+        #     if isinstance(obj, dict):
+        #         return {k: truncate_dict(v, limit) for k, v in obj.items()}
+        #     elif isinstance(obj, list):
+        #         return [truncate_dict(v, limit) for v in obj]
+        #     elif isinstance(obj, str):
+        #         return (obj[:limit] + "...") if len(obj) > limit else obj
+        #     elif hasattr(obj, "__dict__"):  # for objects like Pydantic models
+        #         return truncate_dict(obj.__dict__, limit)
+        #     else:
+        #         return obj
+
+        # import pprint
+        # truncated = truncate_dict(result.__dict__ if hasattr(result, "__dict__") else result)
+        # pprint.pprint(truncated)
+        # print("=====================================================\n")
+        # --- DEBUGGING END ---
+
+        if not result:
+            logger.error("[Analyze Content] Agent returned None result", project_id=self.id, url=self.url)
+            return False
+
+        # if not hasattr(result, "data") or result.data is None:
+        #     logger.error("[Analyze Content] Agent result has no 'data' field", result=str(result))
+        #     return False
+        
+        # Detect if result has 'data' or 'output' attribute
+        result_payload = getattr(result, "data", None) or getattr(result, "output", None)
+
+        if hasattr(result, "data") and result.data:
+            print("======Using result.data======")
+        elif hasattr(result, "output") and result.output:
+            print("======Using result.output======")
+        else:
+            print("======No valid data or output found in result======")
+
+        if result_payload:
+            self.name = getattr(result_payload, "name", None)
+            self.type = getattr(result_payload, "type", None)
+            self.summary = getattr(result_payload, "summary", None)
+            self.blog_theme = getattr(result_payload, "blog_theme", None)
+            self.founders = getattr(result_payload, "founders", None)
+            self.key_features = getattr(result_payload, "key_features", None)
+            self.target_audience_summary = getattr(result_payload, "target_audience_summary", None)
+            self.pain_points = getattr(result_payload, "pain_points", None)
+            self.product_usage = getattr(result_payload, "product_usage", None)
+            self.links = getattr(result_payload, "links", None)
+            self.language = getattr(result_payload, "language", None)
+            self.proposed_keywords = getattr(result_payload, "proposed_keywords", None)
+            self.location = getattr(result_payload, "location", None)
+            self.date_analyzed = timezone.now()
+            self.save()
+        else:
+            self.summary = "No valid data or output found in result."
+            self.save()
+
 
         async_task("core.tasks.generate_blog_post_suggestions", self.id)
         async_task("core.tasks.process_project_keywords", self.id)
@@ -358,7 +404,7 @@ class Project(BaseModel):
         self, content_type=ContentType.SHARING, num_titles=3, user_prompt=""
     ):
         agent = Agent(
-            "google-gla:gemini-2.5-flash",
+            "google-gla:gemini-2.0-flash",
             output_type=TitleSuggestions,
             deps_type=TitleSuggestionContext,
             system_prompt=TITLE_SUGGESTION_SYSTEM_PROMPTS[content_type],
@@ -483,7 +529,7 @@ class Project(BaseModel):
 
         with transaction.atomic():
             suggestions = []
-            for title in result.data.titles:
+            for title in result.output.titles:
                 suggestion = BlogPostTitleSuggestion(
                     project=self,
                     title=title.title,
@@ -500,7 +546,7 @@ class Project(BaseModel):
 
     def get_a_list_of_links(self):
         agent = Agent(
-            "google-gla:gemini-2.5-flash",
+            "google-gla:gemini-2.0-flash-lite",
             output_type=list[str],
             system_prompt="""
                 You are an expert link extractor.
@@ -521,11 +567,11 @@ class Project(BaseModel):
             model_name="Project",
         )
 
-        return result.data
+        return result.output
 
     def find_competitors(self):
         model = GoogleModel(
-            "gemini-2.5-flash",
+            "google-gla:gemini-2.0-flash",
             provider=GoogleProvider(
             api_key=settings.GEMINI_API_KEY_2,    
             ),
@@ -599,14 +645,14 @@ class Project(BaseModel):
             model_name="Project",
         )
 
-        self.competitors_list = result.data
+        self.competitors_list = result.output
         self.save(update_fields=["competitors_list"])
 
-        return result.data
+        return result.output
 
     def get_and_save_list_of_competitors(self):
         agent = Agent(
-            "google-gla:gemini-2.5-flash",
+            "google-gla:gemini-2.0-flash",
             output_type=list[CompetitorDetails],
             system_prompt="""
                 You are an expert data extractor.
@@ -628,7 +674,7 @@ class Project(BaseModel):
         )
 
         competitors = []
-        for competitor in result.data:
+        for competitor in result.output:
             competitors.append(
                 Competitor(
                     project=self,
@@ -691,7 +737,7 @@ class BlogPostTitleSuggestion(BaseModel):
 
     def generate_content(self, content_type=ContentType.SHARING):
         agent = Agent(
-            "google-gla:gemini-2.0-flash-lite",
+            "google-gla:gemini-2.0-flash",
             output_type=BlogPostContent,
             deps_type=BlogPostGenerationContext,
             system_prompt=GENERATE_CONTENT_SYSTEM_PROMPTS[content_type],
@@ -844,10 +890,10 @@ class BlogPostTitleSuggestion(BaseModel):
         return GeneratedBlogPost.objects.create(
             project=self.project,
             title=self,
-            description=result.data.description,
-            slug=result.data.slug,
-            tags=result.data.tags,
-            content=result.data.content,
+            description=result.output.description,
+            slug=result.output.slug,
+            tags=result.output.tags,
+            content=result.output.content,
         )
 
 
@@ -1085,10 +1131,10 @@ class ProjectPage(BaseModel):
         self.date_analyzed = timezone.now()
 
         if self.type == "":
-            self.type = result.data.type
+            self.type = result.output.type
 
-        self.type_ai_guess = result.data.type_ai_guess
-        self.summary = result.data.summary
+        self.type_ai_guess = result.output.type_ai_guess
+        self.summary = result.output.summary
         self.save(
             update_fields=[
                 "date_analyzed",
@@ -1198,15 +1244,15 @@ class Competitor(BaseModel):
             model_name="Competitor",
         )
 
-        self.name = result.data.name
-        self.description = result.data.description
+        self.name = result.output.name
+        self.description = result.output.description
         self.save(update_fields=["name", "description"])
 
         return True
 
     def analyze_competitor(self):
         agent = Agent(
-            "google-gla:gemini-2.5-flash",
+            "google-gla:gemini-2.0-flash",
             output_type=CompetitorAnalysis,
             deps_type=CompetitorAnalysisContext,
             system_prompt=(
@@ -1265,17 +1311,17 @@ class Competitor(BaseModel):
             model_name="Competitor",
         )
 
-        self.competitor_analysis = result.data.competitor_analysis
-        self.key_differences = result.data.key_differences
-        self.strengths = result.data.strengths
-        self.summary = result.data.summary
-        self.weaknesses = result.data.weaknesses
-        self.opportunities = result.data.opportunities
-        self.threats = result.data.threats
-        self.key_features = result.data.key_features
-        self.key_benefits = result.data.key_benefits
-        self.key_drawbacks = result.data.key_drawbacks
-        self.links = result.data.links
+        self.competitor_analysis = result.output.competitor_analysis
+        self.key_differences = result.output.key_differences
+        self.strengths = result.output.strengths
+        self.summary = result.output.summary
+        self.weaknesses = result.output.weaknesses
+        self.opportunities = result.output.opportunities
+        self.threats = result.output.threats
+        self.key_features = result.output.key_features
+        self.key_benefits = result.output.key_benefits
+        self.key_drawbacks = result.output.key_drawbacks
+        self.links = result.output.links
         self.date_analyzed = timezone.now()
         self.save()
 
@@ -1521,6 +1567,6 @@ class Feedback(BaseModel):
                 Page: {self.page}
             """
             from_email = settings.DEFAULT_FROM_EMAIL
-            recipient_list = ["kireevr1996@gmail.com"]
+            recipient_list = ["rohitsde@gmail.com"]
 
             send_mail(subject, message, from_email, recipient_list, fail_silently=True)
