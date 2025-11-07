@@ -1,0 +1,48 @@
+version: '3.8'
+
+services:
+  backend:
+    # Uses the primary Dockerfile in the root
+    build:
+      context: .
+      dockerfile: Dockerfile
+      target: runtime # Use the slim runtime stage
+    container_name: django_backend_313
+    
+    # Mount local code for live development
+    volumes:
+      - .:/usr/src/app
+      
+    ports:
+      - "8000:8000"
+      
+    # Inject database connection details from a local .env file
+    env_file:
+      - .env # Ensure this file contains DB_HOST, DB_PORT, DB_NAME, etc.
+
+    # Command is set to runserver after the migrations in entrypoint.sh
+
+  frontend:
+    # Assumes the frontend Dockerfile is named Dockerfile.frontend in the root
+    build:
+      context: .
+      dockerfile: Dockerfile.frontend 
+      
+    container_name: stimulus_frontend
+    
+    # Mount local code and an anonymous volume for node_modules
+    volumes:
+      - .:/usr/src/app
+      - /usr/src/app/node_modules # Prevents host node_modules from conflicting
+      
+    ports:
+      # Map the frontend dev server port (update 3000 if needed)
+      - "3000:3000"
+
+    # The frontend server will auto-start after build
+    
+# --- User Workflow ---
+# 1. User populates .env with external DB details.
+# 2. User runs: docker-compose up --build
+# The backend will wait for the DB, run migrations, and then start the server.
+# The frontend will start its dev server.
