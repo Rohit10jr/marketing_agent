@@ -227,10 +227,10 @@ def create_customer_portal_session(request):
 
     session = stripe.billing_portal.Session.create(
         customer=customer.id,
-        return_url=request.build_absolute_url(reverse("home")),
+        return_url=request.build_absolute_uri(reverse("home")),
     )
 
-    return redirect(session.url, code=300)
+    return redirect(session.url, code=303)
 
 
 class BlogView(ListView):
@@ -238,7 +238,7 @@ class BlogView(ListView):
     template_name = "blog/blog_posts.html"
     context_object_name = "blog_posts"
 
-    def  get_queryset(self):
+    def get_queryset(self):
         return BlogPost.objects.filter(status=BlogPostStatus.PUBLISHED).order_by("-created_at")
 
 
@@ -254,9 +254,9 @@ class ProjectDetailView(LoginRequiredMixin, DetailView):
     context_object_name = "project"
 
     def get_queryset(self):
-        # Users can only see their own projects
+        # Ensure users can only see their own projects
         return Project.objects.filter(profile=self.request.user.profile)
-    
+
     def get_context_data(self, **kwargs):
         context = super().get_context_data(**kwargs)
         project = self.object
@@ -283,13 +283,12 @@ class ProjectDetailView(LoginRequiredMixin, DetailView):
                 archived_suggestions.append(suggestion)
             else:
                 active_suggestions.append(suggestion)
-        
+
         context["posted_suggestions"] = posted_suggestions
         context["archived_suggestions"] = archived_suggestions
         context["active_suggestions"] = active_suggestions
-
         context["has_pro_subscription"] = self.request.user.profile.has_active_subscription
-                
+        
         print("-------------------------")
         print("ProjectDetailView")
         # print(f"user subscription status: {context["has_pro_subscription"]}")
@@ -301,7 +300,6 @@ class ProjectDetailView(LoginRequiredMixin, DetailView):
             project=project
         ).exists()
 
-
         return context
 
 
@@ -311,6 +309,7 @@ class ProjectSettingsView(LoginRequiredMixin, DetailView):
     context_object_name = "project"
 
     def get_queryset(self):
+        # Ensure users can only see their own projects
         return Project.objects.filter(profile=self.request.user.profile)
 
     def get_context_data(self, **kwargs):
@@ -326,7 +325,7 @@ class ProjectSettingsView(LoginRequiredMixin, DetailView):
         context["languages"] = Language.choices
 
         return context
-    
+
     def post(self, request, *args, **kwargs):
         self.object = self.get_object()
         project = self.object
@@ -353,11 +352,12 @@ class ProjectKeywordsView(LoginRequiredMixin, DetailView):
     context_object_name = "project"
 
     def get_queryset(self):
+        # Ensure users can only see their own projects
         return Project.objects.filter(profile=self.request.user.profile)
-    
+
     def get_context_data(self, **kwargs):
         context = super().get_context_data(**kwargs)
-        project = self.objectata(**kwargs)
+        project = self.object
 
         # Get all keywords associated with this project with their metrics
         project_keywords = (
@@ -408,17 +408,16 @@ class ProjectKeywordsView(LoginRequiredMixin, DetailView):
         context["available_keywords_count"] = total_keywords_count - used_keywords_count
 
         return context
-    
+
 
 class GeneratedBlogPostDetailView(LoginRequiredMixin, DetailView):
     model = GeneratedBlogPost
     template_name = "blog/generated_blog_post_detail.html"
-    context_object_name = "generated_object"
+    context_object_name = "generated_post"
 
-    def get_quersyet(self):
-        return GeneatedBlogPost.objects.filter(
-            project__profile=self.request.user.profile,
-            project__pk=self.kwargs["project_pk"]
+    def get_queryset(self):
+        return GeneratedBlogPost.objects.filter(
+            project__profile=self.request.user.profile, project__pk=self.kwargs["project_pk"]
         )
 
 # ----------------------------

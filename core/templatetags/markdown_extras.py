@@ -1,5 +1,5 @@
-import markdown as md 
-from django import template 
+import markdown as md
+from django import template
 from django.template.defaultfilters import stringfilter
 from django.utils.safestring import mark_safe
 
@@ -9,7 +9,7 @@ register = template.Library()
 @register.filter
 @stringfilter
 def markdown(value):
-    md_instance = md.markdown(extensions=["tables"])
+    md_instance = md.Markdown(extensions=["tables"])
 
     html = md_instance.convert(value)
 

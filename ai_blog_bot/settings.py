@@ -245,7 +245,6 @@ if GITHUB_CLIENT_ID != "":
 
 
 # Email configuration (Mailgun + MailHog + Console fallback)
-
 # Sandbox domain: sandbox9527e3e1fdab4b079ab7fb35c8dc5960.mailgun.org
 # Base URL: https://api.mailgun.net
 # Authorized recipients: rohit.devmind@gmail.com
@@ -253,16 +252,18 @@ if GITHUB_CLIENT_ID != "":
 MAILGUN_API_KEY = env("MAILGUN_API_KEY", default="")
 ANYMAIL = {
     "MAILGUN_API_KEY": MAILGUN_API_KEY,
+    # "MAILGUN_SENDER_DOMAIN": "mg.marketingagents.net",
     "MAILGUN_SENDER_DOMAIN": "sandbox9527e3e1fdab4b079ab7fb35c8dc5960.mailgun.org",
+
 }
 
 DEFAULT_FROM_EMAIL = "Rohit from Marketing Agents <rohit.devmind@gmail.com>"
 SERVER_EMAIL = "Marketing Agents Errors <rohit.devmind@gmail.com>"
 
 if DEBUG:
-    EMAIL_BACKEND = "django.core.mail.backends.smtp.EmailBackend"
-    # EMAIL_HOST = "mailhog"  # Use the service name from docker-compose
-    EMAIL_HOST = ""
+    # EMAIL_BACKEND = "django.core.mail.backends.smtp.EmailBackend"
+    EMAIL_BACKEND = "django.core.mail.backends.console.EmailBackend"
+    EMAIL_HOST = ""  # Use the service name from docker-compose
     EMAIL_PORT = 1025
     EMAIL_USE_TLS = False
     EMAIL_HOST_USER = ""

@@ -70,10 +70,10 @@ class ProjectDetails(BaseModel):
         if v not in valid_types:
             v_lower = v.lower()
             for valid_type in valid_types:
-                if v_lower in valid_types.lower():
+                if v_lower in valid_type.lower():
                     return valid_type
 
-            logger.warning("[Project Detials Schema] Type is not a valid option", provided_type=v)
+            logger.warning("[Project Details Schema] Type is not a valid option", provided_type=v)
             if len(v) > 50:
                 return v
             else:
@@ -90,7 +90,7 @@ class ProjectDetails(BaseModel):
             for valid_type in valid_types:
                 if v_lower in valid_type.lower():
                     return valid_type
-                
+
             logger.warning(
                 "[Project Details Schema] Language is not a valid option", provided_language=v
             )
@@ -106,7 +106,7 @@ class ProjectPageDetails(BaseModel):
     type: str = Field(
         description=(
             "Primary business model or project category."
-            f"One of the following options: {', '.join([choice[0] for choice in ProjectPageType.choices])}"
+            f"One of the following options: {', '.join([choice[0] for choice in ProjectPageType.choices])}"  # noqa: E501
         )
     )
     type_ai_guess: str = Field(description="Page Type. Should never be 'Other'")
@@ -123,7 +123,7 @@ class ProjectPageDetails(BaseModel):
                 if v_lower in valid_type.lower():
                     return valid_type
 
-            logger.warning("[Project Details Schmea] Type is not a valid option", provided_type=v)
+            logger.warning("[Project Details Schema] Type is not a valid option", provided_type=v)
             if len(v) > 50:
                 return v
             else:
@@ -152,37 +152,39 @@ class TitleSuggestionContext(BaseModel):
 
 class TitleSuggestion(BaseModel):
     title: str = Field(description="SEO-optimized blog post title")
-    category: str = Field(descriptin="Primary content category. Make sure it is under 50 characters")
-    target_keywords: list[str] = Field(description="Strategic SEO Keywords to target")
-    description: str = Field(
-        description="Brief overview of why this title is a good fit for the project and why it might work well for the target audience"
+    category: str = Field(
+        description="Primary content category. Make sure it is under 50 characters."
     )
-    sugessted_meta_description: str = Field(
+    target_keywords: list[str] = Field(description="Strategic SEO keywords to target")
+    description: str = Field(
+        description="Brief overview of why this title is a good fit for the project and why it might work well for the target audience"  # noqa: E501
+    )
+    suggested_meta_description: str = Field(
         description="SEO-optimized meta description (150-160 characters)"
     )
 
 
-
 class TitleSuggestions(BaseModel):
     titles: list[TitleSuggestion] = Field(
-        description=" Collection of title suggestions with metadata"
+        description="Collection of title suggestions with metadata"
     )
 
 
 class ProjectPageContext(BaseModel):
-    url: str = Field(description="URL of the proect page")
-    title: str = Field(description="Tile of the project page")
+    url: str = Field(description="URL of the project page")
+    title: str = Field(description="Title of the project page")
     description: str = Field(description="Description of the project page")
-    summary: str = Field(description="Xummary of the project page")
-
-
-
+    summary: str = Field(description="Summary of the project page")
 
 
 class BlogPostGenerationContext(BaseModel):
+    """Context for generating blog post content."""
+
     project_details: ProjectDetails
-    title_suggestion: list[TitleSuggestion] = []
-    project_pages: str = Field(description="type of content to generate (SEO or Sharing)")
+    title_suggestion: TitleSuggestion
+    project_keywords: list[str] = []
+    project_pages: list[ProjectPageContext] = []
+    content_type: str = Field(description="Type of content to generate (SEO or SHARING)")
 
 
 class BlogPostContent(BaseModel):
@@ -190,21 +192,20 @@ class BlogPostContent(BaseModel):
         description="Meta description (150-160 characters) optimized for search engines"
     )
     slug: str = Field(
-        description="URL-Friendly format using lowercase letters, numbers, and hyphens"
+        description="URL-friendly format using lowercase letters, numbers, and hyphens"
     )
-    tags: str = Field(
-        description="5-8 relevent keywords as comma-separated values")
+    tags: str = Field(description="5-8 relevant keywords as comma-separated values")
     content: str = Field(
         description="Full blog post content in Markdown format with proper structure and formatting"
     )
-  
+
 
 class PricingPageStrategyContext(BaseModel):
-    project_details: str = ProjectDetails
-    web_page_content: str = WebPageContent
+    project_details: ProjectDetails
+    web_page_content: WebPageContent
     user_prompt: str = Field(
         description="Optional user-provided guidance for pricing strategy generation",
-        default=""
+        default="",
     )
 
 
@@ -216,30 +217,30 @@ class CompetitorDetails(BaseModel):
 
 class CompetitorAnalysisContext(BaseModel):
     project_details: ProjectDetails
-    competetitor_detail: CompetitorDetails
+    competitor_details: CompetitorDetails
     competitor_homepage_content: str
 
 
 class CompetitorAnalysis(BaseModel):
     competitor_analysis: str = Field(
         description="""
-        How does this competiro compare to my projects?
-        where am i better than them?
-        where am i worse than them?    
+      How does this competitor compare to my project?
+      Where am I better than them?
+      Where am I worse than them?
     """
     )
-    key_differences: str = Field(description="What are the key differences with my project? ")
+    key_differences: str = Field(description="What are the key differences with my project?")
     strengths: str = Field(description="What are the strengths of this competitor?")
-    weakness: str = Field(description="What are the weakness of this competitor")
+    weaknesses: str = Field(description="What are the weaknesses of this competitor?")
     opportunities: str = Field(
         description="What are the opportunities for us to be better than this competitor?"
     )
-    threats: str = Field(description="what are the threats from this competitor?")
+    threats: str = Field(description="What are the threats from this competitor?")
     key_benefits: str = Field(description="What are the key benefits of this competitor?")
     key_drawbacks: str = Field(description="What are the key drawbacks of this competitor?")
     key_features: str = Field(description="What are the key features of this competitor?")
     summary: str = Field(
-        descirption="Comprehensive overview of the competitor's purpose and value proposition"
+        description="Comprehensive overview of the competitor's purpose and value proposition"  # noqa: E501
     )
     links: str = Field(
         description="""

@@ -1,10 +1,10 @@
-import random 
-import string 
+import random
+import string
 
 import requests
 from pydantic_ai import capture_run_messages
 
-from ai_blog_bot import settings 
+from ai_blog_bot import settings
 from ai_blog_bot.utils import get_ai_blog_bot_logger
 
 logger = get_ai_blog_bot_logger(__name__)
@@ -41,13 +41,13 @@ def run_agent_synchronously(agent, input_string, deps=None, function_name="", mo
     with capture_run_messages() as messages:
         try:
             logger.info(
-                "[Run Agent Synchoronously] Running agent",
+                "[Run Agent Synchronously] Running agent",
                 messages=messages,
                 input_string=input_string,
                 deps=deps,
                 function_name=function_name,
                 model_name=model_name,
-                )
+            )
             if deps is not None:
                 result = loop.run_until_complete(agent.run(input_string, deps=deps))
             else:
@@ -55,7 +55,8 @@ def run_agent_synchronously(agent, input_string, deps=None, function_name="", mo
 
             logger.info(
                 "[Run Agent Synchronously] Agent run successfully",
-                messages=messages,                input_string=input_string,
+                messages=messages,
+                input_string=input_string,
                 deps=deps,
                 result=result,
                 function_name=function_name,
@@ -69,9 +70,9 @@ def run_agent_synchronously(agent, input_string, deps=None, function_name="", mo
                 exc_info=e,
                 error=str(e),
                 function_name=function_name,
-                model_name=model_name
+                model_name=model_name,
             )
-        
+
 
 def get_html_content(url):
     html_content = ""
@@ -81,17 +82,17 @@ def get_html_content(url):
         html_content = html_response.text
     except requests.exceptions.RequestException as e:
         logger.warning(
-            "[Get HTML Content] Could not fetch HTML Content",
+            "[Get HTML Content] Could not fetch HTML content",
             exc_info=e,
             error=str(e),
-            url=url
+            url=url,
         )
     except Exception as e:
         logger.warning(
-            "[Get Html Content] Unexcepted error",
+            "[Get HTML Content] Unexpected error",
             exc_info=e,
             error=str(e),
-            url=url
+            url=url,
         )
 
     return html_content
@@ -100,8 +101,8 @@ def get_html_content(url):
 def get_markdown_content(url):
     jina_url = f"https://r.jina.ai/{url}"
     headers = {
-        "Accept": "appilcation/json",
-        "Authorization": f"Bearer {settings.JINA_READER_API_KEY}"
+        "Accept": "application/json",
+        "Authorization": f"Bearer {settings.JINA_READER_API_KEY}",
     }
 
     try:
@@ -111,9 +112,9 @@ def get_markdown_content(url):
         data = response.json().get("data", {})
 
         logger.info(
-            "[Get Markdown Content] Successfully fetched content from jina Reader",
+            "[Get Markdown Content] Successfully fetched content from Jina Reader",
             data=data,
-            url=url
+            url=url,
         )
 
         return (
@@ -121,7 +122,7 @@ def get_markdown_content(url):
             data.get("description", ""),
             data.get("content", ""),
         )
-    
+
     except requests.exceptions.RequestException as e:
         logger.error(
             "Error fetching content from Jina Reader",
