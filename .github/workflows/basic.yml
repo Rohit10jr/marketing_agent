@@ -1,0 +1,17 @@
+name: Basic Workflow
+
+# Trigger: runs every time you push code to any branch
+on: [push]
+
+jobs:
+  test-job:
+    runs-on: ubuntu-latest  # GitHub provides a Linux VM
+
+    steps:
+      # Step 1: Checkout repo code
+      - name: Checkout code
+        uses: actions/checkout@v4
+
+      # Step 2: Print a simple message
+      - name: Say Hello
+        run: echo "🎉 GitHub Actions is working!"
