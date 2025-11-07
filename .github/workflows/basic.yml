@@ -14,4 +14,4 @@ jobs:
 
       # Step 2: Print a simple message
       - name: Say Hello
-        run: echo "🎉 GitHub Actions is working!"
+        run: echo "GitHub Actions is working!"
